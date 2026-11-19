@@ -278,6 +278,36 @@ class PlanIn(StrictModel):
         return _unique_stops(v)
 
 
+class SpotSearchIn(StrictModel):
+    """候選頁「加入其他景點」的名稱搜尋；只帶孩子年齡，用來標出年齡不適合的景點。"""
+
+    q: str = Field(min_length=1, max_length=50)
+    children_ages: list[Annotated[int, Field(ge=0, le=18)]] = Field(min_length=1, max_length=5)
+
+    @field_validator("q")
+    @classmethod
+    def _q(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("請輸入景點名稱")
+        return v
+
+
+class SpotWeatherIn(StrictModel):
+    """候選頁已選景點的天氣；只查候選搜尋時沒有涵蓋到的景點。"""
+
+    conditions: Conditions
+    place_ids: list[str] = Field(min_length=1, max_length=5)
+
+    @field_validator("place_ids")
+    @classmethod
+    def _ids(cls, v: list[str]) -> list[str]:
+        v = [_uuid7_str(x) for x in v]
+        if len(set(v)) != len(v):
+            raise ValueError("景點不可重複")
+        return v
+
+
 class GuestImportIn(StrictModel):
     query_id: str
     conditions: Conditions

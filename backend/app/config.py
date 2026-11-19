@@ -43,6 +43,7 @@ class Limits:
     ip_guest_paid_per_min: int = 5
     uid_member_paid_per_min: int = 10
     ip_endpoint_select_per_min: int = 20
+    ip_spot_weather_per_min: int = 20
     ip_feedback_per_min: int = 3
     uid_stamp_per_min: int = 10
     daily_google_requests: int = 1000
@@ -92,6 +93,7 @@ def get_settings() -> Settings:
         ip_guest_paid_per_min=_int("LIMIT_IP_GUEST_PAID_PER_MIN", 5),
         uid_member_paid_per_min=_int("LIMIT_UID_MEMBER_PAID_PER_MIN", 10),
         ip_endpoint_select_per_min=_int("LIMIT_IP_ENDPOINT_SELECT_PER_MIN", 20),
+        ip_spot_weather_per_min=_int("LIMIT_IP_SPOT_WEATHER_PER_MIN", 20),
         ip_feedback_per_min=_int("LIMIT_IP_FEEDBACK_PER_MIN", 3),
         uid_stamp_per_min=_int("LIMIT_UID_STAMP_PER_MIN", 10),
         daily_google_requests=_int("LIMIT_DAILY_GOOGLE_REQUESTS", 1000),

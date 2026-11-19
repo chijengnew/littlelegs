@@ -161,6 +161,49 @@
   text-decoration: none;
 }
 
+.removeBtn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-h-compact);
+  height: var(--control-h-compact);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--orange-50);
+  color: var(--orange-700);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform 120ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.removeBtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--orange-500) 22%, var(--surface));
+  transform: translateY(-2px);
+}
+.removeBtn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.96);
+}
+.removeBtn:disabled {
+  background: var(--paper-100);
+  color: var(--border-control);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.removeBtnSmall {
+  composes: removeBtn;
+  width: 30px;
+  height: 30px;
+}
+.removeBtnSmall::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+
 .navLink {
   composes: btn;
   min-height: var(--control-h-compact);

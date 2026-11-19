@@ -67,8 +67,51 @@ def test_partial_missing_but_other_part_triggers():
     assert j.status == "triggered"
 
 
+def test_condition_uv_thunder_and_day_values_are_parsed():
+    d = date(2026, 10, 22)
+    raw = day(d, 30, 10)
+    raw["daytimeForecast"].update(
+        {"weatherCondition": {"type": "PARTLY_CLOUDY"}, "uvIndex": 7, "thunderstormProbability": 35}
+    )
+    raw["nighttimeForecast"].update({"weatherCondition": {"type": "clear sky"}, "uvIndex": -1})
+    raw.update(
+        {
+            "maxTemperature": {"degrees": 24.4, "unit": "CELSIUS"},
+            "minTemperature": {"degrees": 17.6, "unit": "CELSIUS"},
+            "feelsLikeMaxTemperature": {"degrees": 26.0},
+            "feelsLikeMinTemperature": {"degrees": 60.5, "unit": "CELSIUS"},
+            "sunEvents": {"sunsetTime": "2026-10-22T09:21:00Z"},
+        }
+    )
+    j = judge([raw], d, time(9), time(21))
+    daytime = next(p for p in j.parts if p.label == "日間")
+    nighttime = next(p for p in j.parts if p.label == "夜間")
+    assert (daytime.condition, daytime.uv, daytime.thunder) == ("PARTLY_CLOUDY", 7, 35)
+    assert (nighttime.condition, nighttime.uv, nighttime.thunder) == (None, None, None)
+    assert j.day is not None
+    assert (j.day.temp_max, j.day.temp_min, j.day.feels_max, j.day.feels_min) == (24, 18, 26, None)
+    assert j.day.sunset is not None and j.day.sunset.strftime("%H:%M") == "17:21"
+
+
+def test_day_values_missing_or_other_units_are_unknown():
+    d = date(2026, 10, 22)
+    raw = day(d, 10, 10)
+    raw["maxTemperature"] = {"degrees": 75, "unit": "FAHRENHEIT"}
+    j = judge([raw], d, time(9), time(18))
+    assert j.day is not None and j.day.temp_max is None and j.day.temp_min is None and j.day.sunset is None
+    other = day(date(2026, 10, 23), 10, 10)
+    other["maxTemperature"] = {"degrees": 25, "unit": "CELSIUS"}
+    assert judge([other], d, time(9), time(18)).day is None
+
+
 @pytest.mark.parametrize(
-    "off,params", [(0, {"days": 1, "pageSize": 10}), (9, {"days": 10, "pageSize": 10}), (10, None)]
+    "off,params",
+    [
+        (0, {"days": 2, "pageSize": 10}),
+        (8, {"days": 10, "pageSize": 10}),
+        (9, {"days": 10, "pageSize": 10}),
+        (10, None),
+    ],
 )
 def test_forecast_window(off, params):
     assert request_params(date.fromordinal(TODAY.toordinal() + off), TODAY) == params

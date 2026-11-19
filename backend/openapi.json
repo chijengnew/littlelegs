@@ -264,12 +264,25 @@
             "$ref": "#/components/schemas/StayOut"
           },
           "distance_m": {
+            "description": "到起點的直線距離",
             "title": "Distance M",
             "type": "integer"
           },
           "distance_note": {
             "title": "Distance Note",
             "type": "string"
+          },
+          "end_distance_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "到終點的直線距離；終點與起點相同時為 null",
+            "title": "End Distance M"
           },
           "facilities": {
             "additionalProperties": {
@@ -357,7 +370,7 @@
                 "type": "null"
               }
             ],
-            "description": "此景點所在的 weather.areas 索引",
+            "description": "此景點所在的 weather.areas 索引；離該區超過 10 km 或沒有天氣時為 null",
             "title": "Weather Area"
           }
         },
@@ -3681,6 +3694,188 @@
         "title": "SearchInfo",
         "type": "object"
       },
+      "SpotItem": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "age": {
+            "description": "unsuitable：來源資料標示不適合其中一位孩子，不能加入",
+            "enum": [
+              "all_ok",
+              "estimated",
+              "unknown",
+              "unsuitable"
+            ],
+            "title": "Age",
+            "type": "string"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "default_stay": {
+            "$ref": "#/components/schemas/StayOut"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Location"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "place_id": {
+            "title": "Place Id",
+            "type": "string"
+          },
+          "primary_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Type"
+          }
+        },
+        "required": [
+          "place_id",
+          "name",
+          "address",
+          "city",
+          "primary_type",
+          "age",
+          "default_stay"
+        ],
+        "title": "SpotItem",
+        "type": "object"
+      },
+      "SpotSearchIn": {
+        "additionalProperties": false,
+        "description": "候選頁「加入其他景點」的名稱搜尋；只帶孩子年齡，用來標出年齡不適合的景點。",
+        "properties": {
+          "children_ages": {
+            "items": {
+              "maximum": 18.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Children Ages",
+            "type": "array"
+          },
+          "q": {
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Q",
+            "type": "string"
+          }
+        },
+        "required": [
+          "q",
+          "children_ages"
+        ],
+        "title": "SpotSearchIn",
+        "type": "object"
+      },
+      "SpotSearchResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SpotItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SpotSearchResponse",
+        "type": "object"
+      },
+      "SpotWeatherIn": {
+        "additionalProperties": false,
+        "description": "候選頁已選景點的天氣；只查候選搜尋時沒有涵蓋到的景點。",
+        "properties": {
+          "conditions": {
+            "$ref": "#/components/schemas/Conditions"
+          },
+          "place_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Place Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "conditions",
+          "place_ids"
+        ],
+        "title": "SpotWeatherIn",
+        "type": "object"
+      },
+      "SpotWeatherResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/WeatherAreaOut"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "place_areas": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "景點 ID 對應 areas 索引",
+            "title": "Place Areas",
+            "type": "object"
+          },
+          "threshold_percent": {
+            "title": "Threshold Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "areas",
+          "place_areas",
+          "threshold_percent"
+        ],
+        "title": "SpotWeatherResponse",
+        "type": "object"
+      },
       "StayOut": {
         "additionalProperties": false,
         "properties": {
@@ -4207,6 +4402,30 @@
       "WeatherAreaOut": {
         "additionalProperties": false,
         "properties": {
+          "feels_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "出遊日體感最高溫（攝氏）；缺漏時為 null",
+            "title": "Feels Max"
+          },
+          "feels_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "出遊日體感最低溫（攝氏）；缺漏時為 null",
+            "title": "Feels Min"
+          },
           "label": {
             "anyOf": [
               {
@@ -4269,6 +4488,42 @@
             "title": "Status",
             "type": "string"
           },
+          "sunset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "出遊日日落時間；缺漏時為 null",
+            "title": "Sunset"
+          },
+          "temp_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "出遊日最高溫（攝氏）；缺漏時為 null",
+            "title": "Temp Max"
+          },
+          "temp_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "出遊日最低溫（攝氏）；缺漏時為 null",
+            "title": "Temp Min"
+          },
           "uncovered": {
             "items": {
               "type": "string"
@@ -4293,7 +4548,7 @@
         "additionalProperties": false,
         "properties": {
           "areas": {
-            "description": "沿途分區天氣：地點彼此 10 km 內算同一區，最多 6 區，第一區含起點",
+            "description": "沿途分區天氣（10 km 內算同一區，最多 6 區）；第一區含起點，起終點相距 10 km 以上時第二區含終點",
             "items": {
               "$ref": "#/components/schemas/WeatherAreaOut"
             },
@@ -4389,6 +4644,18 @@
       "WeatherPartOut": {
         "additionalProperties": false,
         "properties": {
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Google 天氣類型（例如 PARTLY_CLOUDY）；缺漏時為 null",
+            "title": "Condition"
+          },
           "end": {
             "anyOf": [
               {
@@ -4426,6 +4693,18 @@
             ],
             "title": "Start"
           },
+          "thunder_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "雷雨機率；缺漏時為 null",
+            "title": "Thunder Percent"
+          },
           "type": {
             "anyOf": [
               {
@@ -4436,6 +4715,18 @@
               }
             ],
             "title": "Type"
+          },
+          "uv_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "紫外線指數；缺漏時為 null",
+            "title": "Uv Index"
           }
         },
         "required": [
@@ -9366,7 +9657,7 @@
             "description": "外部服務或驗證服務暫時無法使用"
           }
         },
-        "summary": "候選搜尋（30 km 直線粗篩、最多 15 筆，另列終點附近旅宿）",
+        "summary": "候選搜尋（起點到終點直線兩側 50 km 內、最多 50 筆，另列終點附近旅宿）",
         "tags": [
           "trips"
         ]
@@ -9773,6 +10064,412 @@
           }
         },
         "summary": "自動排序（枚舉至多 120 種排列）",
+        "tags": [
+          "trips"
+        ]
+      }
+    },
+    "/v1/trips/spots/search": {
+      "post": {
+        "operationId": "spot_search_v1_trips_spots_search_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-firebase-appcheck",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Firebase-Appcheck"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpotSearchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpotSearchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "code": "AUTH_TOKEN_EXPIRED",
+                  "detail": "登入憑證已過期",
+                  "status": 401,
+                  "title": "Unauthorized",
+                  "trace_id": "ad9a4ff0-8104-42c9-8763-e6ddb4296f3e",
+                  "type": "https://littlelegsgo.com/problems/auth-token-expired"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "登入憑證無效、過期或需要重新登入"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "code": "APP_CHECK_REQUIRED",
+                  "detail": "缺少 App Check Token",
+                  "status": 403,
+                  "title": "Forbidden",
+                  "trace_id": "ad9a4ff0-8104-42c9-8763-e6ddb4296f3e",
+                  "type": "https://littlelegsgo.com/problems/app-check-required"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "拒絕存取：App Check 驗證失敗、Email 尚未驗證（會員功能）、帳號刪除中，或無權使用此起訖點"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "code": "DEPARTURE_PASSED",
+                  "detail": "出發時間已過，請選擇新的時間",
+                  "status": 409,
+                  "title": "Conflict",
+                  "trace_id": "ad9a4ff0-8104-42c9-8763-e6ddb4296f3e",
+                  "type": "https://littlelegsgo.com/problems/departure-passed"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "與目前狀態衝突：例如出發時間已過、同一識別碼的內容不同、行程已在別處更新"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "code": "VALIDATION_FAILED",
+                  "detail": "輸入欄位不合法",
+                  "errors": [
+                    {
+                      "loc": [
+                        "body",
+                        "conditions",
+                        "depart_time"
+                      ],
+                      "msg": "Value error, 時間必須是 15 分鐘刻度",
+                      "type": "value_error"
+                    }
+                  ],
+                  "status": 422,
+                  "title": "Unprocessable Content",
+                  "trace_id": "ad9a4ff0-8104-42c9-8763-e6ddb4296f3e",
+                  "type": "https://littlelegsgo.com/problems/validation-failed"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "輸入欄位不合法；`errors` 列出欄位位置與原因"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "detail": "請求過於頻繁，請稍後再試",
+                  "limit_window": "minute",
+                  "status": 429,
+                  "title": "Too Many Requests",
+                  "trace_id": "ad9a4ff0-8104-42c9-8763-e6ddb4296f3e",
+                  "type": "https://littlelegsgo.com/problems/rate-limited"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "請求過於頻繁，或外部服務額度已用完；`limit_window` 標示計算窗口"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "detail": "伺服器發生錯誤",
+                  "status": 500,
+                  "title": "Internal Server Error",
+                  "trace_id": "ad9a4ff0-8104-42c9-8763-e6ddb4296f3e",
+                  "type": "https://littlelegsgo.com/problems/internal-error"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "伺服器發生錯誤"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "code": "APP_CHECK_UNAVAILABLE",
+                  "detail": "暫時無法驗證 App Check",
+                  "status": 503,
+                  "title": "Service Unavailable",
+                  "trace_id": "ad9a4ff0-8104-42c9-8763-e6ddb4296f3e",
+                  "type": "https://littlelegsgo.com/problems/app-check-unavailable"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "外部服務或驗證服務暫時無法使用"
+          }
+        },
+        "summary": "以名稱搜尋可加入行程的景點（與候選同一批、不限距離，最多 8 筆，不呼叫 Google）",
+        "tags": [
+          "trips"
+        ]
+      }
+    },
+    "/v1/trips/spots/weather": {
+      "post": {
+        "operationId": "spot_weather_v1_trips_spots_weather_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-firebase-appcheck",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Firebase-Appcheck"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpotWeatherIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpotWeatherResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "code": "AUTH_TOKEN_EXPIRED",
+                  "detail": "登入憑證已過期",
+                  "status": 401,
+                  "title": "Unauthorized",
+                  "trace_id": "ad9a4ff0-8104-42c9-8763-e6ddb4296f3e",
+                  "type": "https://littlelegsgo.com/problems/auth-token-expired"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "登入憑證無效、過期或需要重新登入"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "code": "APP_CHECK_REQUIRED",
+                  "detail": "缺少 App Check Token",
+                  "status": 403,
+                  "title": "Forbidden",
+                  "trace_id": "ad9a4ff0-8104-42c9-8763-e6ddb4296f3e",
+                  "type": "https://littlelegsgo.com/problems/app-check-required"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "拒絕存取：App Check 驗證失敗、Email 尚未驗證（會員功能）、帳號刪除中，或無權使用此起訖點"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "code": "DEPARTURE_PASSED",
+                  "detail": "出發時間已過，請選擇新的時間",
+                  "status": 409,
+                  "title": "Conflict",
+                  "trace_id": "ad9a4ff0-8104-42c9-8763-e6ddb4296f3e",
+                  "type": "https://littlelegsgo.com/problems/departure-passed"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "與目前狀態衝突：例如出發時間已過、同一識別碼的內容不同、行程已在別處更新"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "code": "VALIDATION_FAILED",
+                  "detail": "輸入欄位不合法",
+                  "errors": [
+                    {
+                      "loc": [
+                        "body",
+                        "conditions",
+                        "depart_time"
+                      ],
+                      "msg": "Value error, 時間必須是 15 分鐘刻度",
+                      "type": "value_error"
+                    }
+                  ],
+                  "status": 422,
+                  "title": "Unprocessable Content",
+                  "trace_id": "ad9a4ff0-8104-42c9-8763-e6ddb4296f3e",
+                  "type": "https://littlelegsgo.com/problems/validation-failed"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "輸入欄位不合法；`errors` 列出欄位位置與原因"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "detail": "請求過於頻繁，請稍後再試",
+                  "limit_window": "minute",
+                  "status": 429,
+                  "title": "Too Many Requests",
+                  "trace_id": "ad9a4ff0-8104-42c9-8763-e6ddb4296f3e",
+                  "type": "https://littlelegsgo.com/problems/rate-limited"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "請求過於頻繁，或外部服務額度已用完；`limit_window` 標示計算窗口"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "detail": "伺服器發生錯誤",
+                  "status": 500,
+                  "title": "Internal Server Error",
+                  "trace_id": "ad9a4ff0-8104-42c9-8763-e6ddb4296f3e",
+                  "type": "https://littlelegsgo.com/problems/internal-error"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "伺服器發生錯誤"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "code": "APP_CHECK_UNAVAILABLE",
+                  "detail": "暫時無法驗證 App Check",
+                  "status": 503,
+                  "title": "Service Unavailable",
+                  "trace_id": "ad9a4ff0-8104-42c9-8763-e6ddb4296f3e",
+                  "type": "https://littlelegsgo.com/problems/app-check-unavailable"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "外部服務或驗證服務暫時無法使用"
+          }
+        },
+        "summary": "已選景點所在區的天氣（候選搜尋時沒有涵蓋到的景點，每區一次 Google 每日預報）",
         "tags": [
           "trips"
         ]

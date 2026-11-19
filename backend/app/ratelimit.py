@@ -168,6 +168,8 @@ class Limiter:
                 cs.append(Counter(f"ip:{ip}:guest_paid", "minute", self.lim.ip_guest_paid_per_min))
         elif category == "endpoint_select":
             cs.append(Counter(f"ip:{ip}:select", "minute", self.lim.ip_endpoint_select_per_min))
+        elif category == "spot_weather":
+            cs.append(Counter(f"ip:{ip}:spot_weather", "minute", self.lim.ip_spot_weather_per_min))
         elif category == "feedback":
             cs.append(Counter(f"ip:{ip}:feedback", "minute", self.lim.ip_feedback_per_min))
         elif category == "stamp" and uid:

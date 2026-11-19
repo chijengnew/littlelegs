@@ -115,6 +115,9 @@ class CandidateEval:
     type_hit: bool = False
     indoor_state: str = "unknown"
     hours: Any = None
+    start_m: float | None = None
+    end_m: float | None = None
+    route_t: float = 0.0
 
 
 def evaluate(
@@ -139,7 +142,7 @@ def evaluate(
 
 
 def adjusted_distance_m(ev: CandidateEval) -> float:
-    """排序用距離：實際直線距離加上年齡分數的換算（只用於排序，不顯示）。"""
+    """排序用距離：到起點—終點直線的距離（來回行程就是到起點的距離）加上年齡分數的換算（只用於排序，不顯示）。"""
     return ev.distance_m + (2.0 - ev.age_fit) * AGE_FIT_DISTANCE_M
 
 
@@ -154,14 +157,64 @@ def initial_rank_key(ev: CandidateEval):
 
 
 def rerank_key(ev: CandidateEval):
-    """前 15 名內重排：偏好設施數、偏好類型、年齡分數換算後的距離、內部 ID。"""
+    """前 50 名內重排：偏好設施數、偏好類型、年齡分數換算後的距離、內部 ID。"""
     return initial_rank_key(ev)
+
+
+ROUTE_SEGMENT_M = 10_000
+MAX_ROUTE_SEGMENTS = 10
+
+
+def route_segments(evals: list[CandidateEval], route_m: float) -> list[list[CandidateEval]]:
+    """把起點到終點的直線約每 10 km 切一段（最多 10 段），依沿線比例分段，段內依初排順序。來回行程只有一段。"""
+    n = max(1, min(MAX_ROUTE_SEGMENTS, round(route_m / ROUTE_SEGMENT_M)))
+    segs: list[list[CandidateEval]] = [[] for _ in range(n)]
+    for ev in evals:
+        segs[min(int(ev.route_t * n), n - 1)].append(ev)
+    for seg in segs:
+        seg.sort(key=initial_rank_key)
+    return segs
+
+
+def spread_order(n: int) -> list[int]:
+    """段的輪替順序：先中間、再四分位……讓只取前幾個時也平均分散在路線上。"""
+    order: list[int] = []
+    j = 1
+    while len(order) < n and j <= 4 * n + 8:
+        x, f, k = 0.0, 0.5, j
+        while k:
+            x += f * (k & 1)
+            k >>= 1
+            f /= 2
+        i = min(int(x * n), n - 1)
+        if i not in order:
+            order.append(i)
+        j += 1
+    return order + [i for i in range(n) if i not in order]
+
+
+def interleave(segs: list[list[CandidateEval]]) -> list[CandidateEval]:
+    """各段輪流取段內下一個最好的；用來決定天氣分區的順序與平均挑選。"""
+    order = spread_order(len(segs))
+    out: list[CandidateEval] = []
+    for r in range(max((len(s) for s in segs), default=0)):
+        out += [segs[i][r] for i in order if r < len(segs[i])]
+    return out
+
+
+def balanced_pick(segs: list[list[CandidateEval]], limit: int) -> list[CandidateEval]:
+    """各段平均挑選（段內不夠時由其他段補足），回傳依路線順序：段由起點往終點，段內依初排順序。"""
+    chosen = {id(ev) for ev in interleave(segs)[:limit]}
+    return [ev for seg in segs for ev in seg if id(ev) in chosen]
 
 
 def reasons_and_warnings(
     ev: CandidateEval, *, weather_status: str, rain_checked: bool, nearby_m: float = 5000, hours_checked: bool = True
 ) -> tuple[list[str], list[str]]:
-    """hours_checked=False：候選階段未查營業時間，改提示排序／檢查時確認。"""
+    """hours_checked=False：候選階段未查營業時間，不提示營業時間。
+
+    「離起點近」看到起點的距離（start_m，沒有時用 distance_m）；「離終點近」只在終點與起點不同時看 end_m。
+    """
     reasons, warnings = [], []
     if ev.age_match:
         reasons.append("age_match")
@@ -169,8 +222,10 @@ def reasons_and_warnings(
         reasons.append("facility_match")
     if ev.type_hit:
         reasons.append("type_match")
-    if ev.distance_m <= nearby_m:
+    if (ev.distance_m if ev.start_m is None else ev.start_m) <= nearby_m:
         reasons.append("nearby")
+    if ev.end_m is not None and ev.end_m <= nearby_m:
+        reasons.append("near_end")
     if rain_checked and weather_status == "triggered" and ev.indoor_state.startswith("indoor"):
         reasons.append("indoor_match")
     if ev.indoor_state == "indoor_inferred" and rain_checked:
@@ -178,11 +233,9 @@ def reasons_and_warnings(
     if rain_checked and weather_status == "unverified":
         warnings.append("weather_unverified")
     hs = getattr(ev.hours, "status", "unknown")
-    if not hours_checked:
-        warnings.append("hours_checked_when_planning")
-    elif hs == "unknown":
+    if hours_checked and hs == "unknown":
         warnings.append("hours_unknown")
-    elif hs == "provisional":
+    elif hours_checked and hs == "provisional":
         warnings.append("special_hours_unverified")
     warnings.append("stay_estimated")
     return reasons, warnings
@@ -201,10 +254,10 @@ REASON_TEMPLATES_ZH = {
     "facility_match": "有你選的設施：{facilities}",
     "type_match": "符合你偏好的景點類型",
     "nearby": "距離起點較近（直線距離，非開車距離）",
+    "near_end": "距離終點較近（直線距離，非開車距離）",
 }
 WARNING_TEMPLATES_ZH = {
     "hours_unknown": "營業時間未確認，請出發前自行確認",
-    "hours_checked_when_planning": "營業時間會在排序或檢查行程時確認",
     "special_hours_unverified": "特殊營業時間未確認，暫以一般營業時間安排",
     "weather_unverified": "天氣無法確認，不能視為不會下雨",
     "stay_estimated": "停留時間為估計值",

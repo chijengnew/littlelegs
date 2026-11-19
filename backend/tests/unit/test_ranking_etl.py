@@ -340,6 +340,61 @@ def test_rank_weighs_age_fit_with_distance():
     assert sorted([far_high, wanted], key=rerank_key)[0] is wanted
 
 
+def test_nearby_and_near_end_use_their_own_endpoint_distance():
+    plain = {"facility_prefs": [], "type_prefs": []}
+    ev = evaluate(_fit_place("museum"), 1000, [4], **plain)
+    ev.start_m, ev.end_m = 60000, 3000
+    reasons, warnings = reasons_and_warnings(
+        ev, weather_status="not_requested", rain_checked=False, hours_checked=False
+    )
+    assert "nearby" not in reasons and "near_end" in reasons
+    assert "hours_checked_when_planning" not in warnings and "hours_unknown" not in warnings
+    ev.start_m, ev.end_m = 2000, None
+    reasons, _ = reasons_and_warnings(ev, weather_status="not_requested", rain_checked=False)
+    assert "nearby" in reasons and "near_end" not in reasons
+    assert "near_end" not in persistable_reasons(["near_end", "nearby"], "open_data")
+
+
+def test_candidates_are_spread_along_the_route_and_listed_in_route_order():
+    from app.domain.ranking import balanced_pick, interleave, route_segments, spread_order
+
+    assert spread_order(1) == [0]
+    assert spread_order(4) == [2, 1, 3, 0]
+    assert sorted(spread_order(10)) == list(range(10)) and spread_order(10)[:3] == [5, 2, 7]
+
+    plain = {"facility_prefs": [], "type_prefs": []}
+
+    def at(t: float, d: float):
+        ev = evaluate(_fit_place("museum"), d, [4], **plain)
+        ev.route_t = t
+        return ev
+
+    crowded = [at(0.05, 100 + i) for i in range(20)]
+    middle = [at(0.5, 3000 + i) for i in range(5)]
+    far_end = [at(0.95, 5000 + i) for i in range(5)]
+    segs = route_segments([*far_end, *middle, *crowded], 100_000)
+    assert len(segs) == 10 and [len(s) for s in segs if s] == [20, 5, 5]
+    picked = balanced_pick(segs, 12)
+    assert picked == crowded[:4] + middle[:4] + far_end[:4]
+    assert balanced_pick(segs, 20) == crowded[:10] + middle + far_end
+    assert interleave(segs)[:3] == [middle[0], crowded[0], far_end[0]]
+    round_trip = route_segments([*middle, *crowded], 0)
+    assert len(round_trip) == 1 and balanced_pick(round_trip, 3) == crowded[:3]
+
+
+def test_route_distance_is_distance_to_the_segment():
+    from app.geo import distance_to_segment_m, haversine_m, route_box
+
+    taipei, taichung = (25.0336, 121.5648), (24.1529, 120.6798)
+    mid = ((taipei[0] + taichung[0]) / 2, (taipei[1] + taichung[1]) / 2)
+    assert distance_to_segment_m(*mid, *taipei, *taichung) < 200
+    assert abs(distance_to_segment_m(25.10, 121.60, *taipei, *taipei) - haversine_m(25.10, 121.60, *taipei)) < 1
+    beyond = (25.30, 121.84)
+    assert abs(distance_to_segment_m(*beyond, *taipei, *taichung) - haversine_m(*beyond, *taipei)) < 1
+    la0, la1, lo0, lo1 = route_box(*taipei, *taichung, 50_000)
+    assert la0 < taichung[0] < taipei[0] < la1 and lo0 < taichung[1] < taipei[1] < lo1
+
+
 def test_default_stay_is_capped_but_user_override_is_not():
     long_source = SimpleNamespace(source_stay_minutes=300, primary_type="community")
     assert default_stay(long_source, None) == (120, "source")

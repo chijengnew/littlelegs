@@ -83,6 +83,9 @@ class WeatherPartOut(Out):
     end: str | None
     percent: int | None
     type: str | None
+    condition: str | None = Field(default=None, description="Google 天氣類型（例如 PARTLY_CLOUDY）；缺漏時為 null")
+    uv_index: int | None = Field(default=None, description="紫外線指數；缺漏時為 null")
+    thunder_percent: int | None = Field(default=None, description="雷雨機率；缺漏時為 null")
 
 
 class WeatherAreaOut(Out):
@@ -93,6 +96,11 @@ class WeatherAreaOut(Out):
     parts: list[WeatherPartOut]
     uncovered: list[str]
     note: str | None
+    temp_max: int | None = Field(default=None, description="出遊日最高溫（攝氏）；缺漏時為 null")
+    temp_min: int | None = Field(default=None, description="出遊日最低溫（攝氏）；缺漏時為 null")
+    feels_max: int | None = Field(default=None, description="出遊日體感最高溫（攝氏）；缺漏時為 null")
+    feels_min: int | None = Field(default=None, description="出遊日體感最低溫（攝氏）；缺漏時為 null")
+    sunset: str | None = Field(default=None, description="出遊日日落時間；缺漏時為 null")
 
 
 class WeatherOut(Out):
@@ -109,7 +117,8 @@ class WeatherOut(Out):
     source: Literal["google"]
     rain_filter: bool = Field(default=False, description="是否勾選「下雨只排室內」")
     areas: list[WeatherAreaOut] = Field(
-        default_factory=list, description="沿途分區天氣：地點彼此 10 km 內算同一區，最多 6 區，第一區含起點"
+        default_factory=list,
+        description="沿途分區天氣（10 km 內算同一區，最多 6 區）；第一區含起點，起終點相距 10 km 以上時第二區含終點",
     )
 
 
@@ -132,7 +141,8 @@ class CandidateOut(Out):
     name: str
     address: str | None
     city: str | None
-    distance_m: int
+    distance_m: int = Field(description="到起點的直線距離")
+    end_distance_m: int | None = Field(default=None, description="到終點的直線距離；終點與起點相同時為 null")
     distance_note: str
     primary_type: str | None
     types: dict[str, Confirmation]
@@ -146,7 +156,9 @@ class CandidateOut(Out):
     reasons: list[Coded]
     warnings: list[Coded]
     location: Location | None = None
-    weather_area: int | None = Field(default=None, description="此景點所在的 weather.areas 索引")
+    weather_area: int | None = Field(
+        default=None, description="此景點所在的 weather.areas 索引；離該區超過 10 km 或沒有天氣時為 null"
+    )
 
 
 class LodgingItem(Out):
@@ -186,6 +198,29 @@ class CandidateResponse(Out):
     field_sources: dict[str, str]
     attributions: list[str]
     notices: list[str]
+
+
+class SpotItem(Out):
+    place_id: str
+    name: str
+    address: str | None
+    city: str | None
+    primary_type: str | None
+    age: Literal["all_ok", "estimated", "unknown", "unsuitable"] = Field(
+        description="unsuitable：來源資料標示不適合其中一位孩子，不能加入"
+    )
+    default_stay: StayOut
+    location: Location | None = None
+
+
+class SpotSearchResponse(Out):
+    items: list[SpotItem]
+
+
+class SpotWeatherResponse(Out):
+    areas: list[WeatherAreaOut]
+    place_areas: dict[str, int] = Field(description="景點 ID 對應 areas 索引")
+    threshold_percent: int
 
 
 class TimelineItem(Out):

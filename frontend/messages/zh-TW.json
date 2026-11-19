@@ -229,7 +229,7 @@
     "select": "選擇{name}",
     "limitNotice": "最多選 5 個景點，請先移除一個再選",
     "tripLabel": "這次的行程條件",
-    "empty": "附近 30 公里內沒有符合條件的候選景點",
+    "empty": "起點 50 公里內沒有符合條件的候選景點",
     "emptyHint": "可以換個起點、調整條件，或取消「下雨只排室內」再試一次。",
     "sort": "自動排出行程",
     "sortHint": "至少選 1 個景點才能排序",
@@ -250,7 +250,8 @@
       "facility_match": "有您選的設施",
       "type_match": "符合您的偏好",
       "nearby": "離起點近",
-      "indoor_match": "室內，下雨也能去"
+      "indoor_match": "室內，下雨也能去",
+      "near_end": "離終點近"
     },
     "warningsLabel": "需要留意",
     "pick": "選擇",
@@ -264,7 +265,14 @@
     "close": "關閉",
     "pickFull": "已達上限",
     "distance": "直線 {km} km",
-    "rainChance": "降雨機率 {p}%"
+    "rainChance": "降雨機率 {p}%",
+    "emptyRoute": "起點到終點沿線 50 公里內沒有符合條件的候選景點",
+    "distanceStart": "離起點 {km} km",
+    "distanceEnd": "離終點 {km} km",
+    "pagerLabel": "候選景點分頁",
+    "pageStatus": "第 {n} 頁，共 {total} 頁",
+    "prevPage": "上一頁",
+    "nextPage": "下一頁"
   },
   "lodging": {
     "title": "終點附近旅宿",
@@ -285,7 +293,62 @@
       "end": "終點"
     },
     "indoorOnly": "只排室內",
-    "triggeredAreas": "降水機率達 {t}% 的區域只排室內景點"
+    "triggeredAreas": "降水機率達 {t}% 的區域只排室內景點",
+    "conditions": {
+      "CLEAR": "晴",
+      "MOSTLY_CLEAR": "晴",
+      "PARTLY_CLOUDY": "晴時多雲",
+      "MOSTLY_CLOUDY": "多雲",
+      "CLOUDY": "陰",
+      "WINDY": "風大",
+      "LIGHT_RAIN_SHOWERS": "短暫陣雨",
+      "CHANCE_OF_SHOWERS": "可能有陣雨",
+      "SCATTERED_SHOWERS": "局部陣雨",
+      "RAIN_SHOWERS": "陣雨",
+      "HEAVY_RAIN_SHOWERS": "強陣雨",
+      "LIGHT_RAIN": "小雨",
+      "LIGHT_TO_MODERATE_RAIN": "小到中雨",
+      "RAIN": "雨",
+      "MODERATE_TO_HEAVY_RAIN": "中到大雨",
+      "HEAVY_RAIN": "大雨",
+      "RAIN_PERIODICALLY_HEAVY": "間歇大雨",
+      "WIND_AND_RAIN": "風雨",
+      "RAIN_AND_SNOW": "雨夾雪",
+      "LIGHT_SNOW_SHOWERS": "小雪",
+      "CHANCE_OF_SNOW_SHOWERS": "下雪",
+      "SCATTERED_SNOW_SHOWERS": "下雪",
+      "SNOW_SHOWERS": "下雪",
+      "HEAVY_SNOW_SHOWERS": "大雪",
+      "LIGHT_TO_MODERATE_SNOW": "小雪",
+      "MODERATE_TO_HEAVY_SNOW": "下雪",
+      "SNOW": "下雪",
+      "LIGHT_SNOW": "小雪",
+      "HEAVY_SNOW": "大雪",
+      "SNOWSTORM": "大雪",
+      "SNOW_PERIODICALLY_HEAVY": "下雪",
+      "HEAVY_SNOW_STORM": "大雪",
+      "BLOWING_SNOW": "風雪",
+      "THUNDERSTORM": "雷雨",
+      "THUNDERSHOWER": "雷陣雨",
+      "LIGHT_THUNDERSTORM_RAIN": "短暫雷雨",
+      "SCATTERED_THUNDERSTORMS": "局部雷雨",
+      "HEAVY_THUNDERSTORM": "強烈雷雨",
+      "HAIL": "冰雹",
+      "HAIL_SHOWERS": "短暫冰雹"
+    },
+    "temp": "{min}–{max}°",
+    "tempMax": "最高 {n}°",
+    "tempMin": "最低 {n}°",
+    "tipsTitle": "出門提醒",
+    "tips": {
+      "thunder": "白天可能有雷雨，戶外景點請留意",
+      "thunderAt": "{where}一帶白天可能有雷雨，戶外景點請留意",
+      "hot": "體感最高約 {n}°，記得多喝水",
+      "cold": "早晚體感約 {n}°，帶件薄外套",
+      "uv": "紫外線偏高，記得帽子和防曬",
+      "uvAt": "{where}一帶紫外線偏高，記得帽子和防曬",
+      "sunset": "{time} 日落，回程天色較暗"
+    }
   },
   "plan": {
     "title": "您的一天",
@@ -924,5 +987,19 @@
       "placeholder": "輸入景點名稱",
       "noResults": "找不到符合的景點"
     }
+  },
+  "addSpot": {
+    "title": "加入其他景點",
+    "hint": "推薦清單沒有想去的地方？搜尋本站收錄的景點",
+    "placeholder": "輸入景點名稱，例如：動物園",
+    "searchLabel": "搜尋景點名稱",
+    "resultsLabel": "搜尋結果",
+    "inList": "在推薦清單第 {n} 頁",
+    "unsuitable": "不適合孩子年齡",
+    "addedTitle": "已加入的景點",
+    "remove": "移除{name}",
+    "notFound": "找不到這個景點",
+    "notFoundHint": "請至<link>意見回饋</link>告訴我們。",
+    "clear": "清除搜尋文字"
   }
 }

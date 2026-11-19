@@ -220,6 +220,7 @@ class HttpGoogleGateway:
             "days": days,
             "pageSize": page_size,
             "languageCode": "zh-TW",
+            "unitsSystem": "METRIC",
         }
         data = await self._request(
             "GET",

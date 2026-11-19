@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { PlanResponse, Schemas } from "@/lib/api/client";
+import type { StoredStop } from "@/lib/flowStorage";
 import FavoriteButton from "./FavoriteButton";
 import { planScene } from "@/lib/mapData";
 import { endpointTarget, planLegUrl, placeTarget, routeUrl } from "@/lib/mapsUrl";
@@ -41,7 +42,7 @@ import {
 import ui from "./ui.module.css";
 import s from "./PlanView.module.css";
 
-export type EditStop = { place_id: string; name: string; stay_minutes: number | null; default_stay_minutes?: number };
+export type EditStop = StoredStop;
 export type Trip = { date: string; depart: string; arrive: string };
 type Names = (ref: string | null | undefined) => string;
 type PlanStop = Schemas["PlanStopOut"];
@@ -321,7 +322,7 @@ function StopEditor({
                 </button>
                 <button
                   type="button"
-                  className={`${s.stopBtn} ${s.stopRemove}`}
+                  className={ui.removeBtn}
                   disabled={stops.length <= 1}
                   onClick={() => onStopsChange(stops.filter((_, j) => j !== i))}
                   aria-label={t("remove", { name: st.name })}

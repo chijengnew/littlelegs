@@ -6,7 +6,10 @@ import { API_CONFIGURED } from "@/lib/api/client";
 import { stepErrors, validateForm } from "@/lib/form";
 import { tripMax } from "@/lib/weather";
 import { candidateScene } from "@/lib/mapData";
+import { sharedWarnings } from "@/lib/candidates";
+import { routeAreas, useSpotWeather } from "@/lib/spotWeather";
 import { useAuth } from "./AuthProvider";
+import AddSpot from "./AddSpot";
 import CandidateList from "./CandidateList";
 import ConditionsForm from "./ConditionsForm";
 import MapPanel, { mapStateOf, useEndpointTitles } from "./MemberMap";
@@ -14,7 +17,7 @@ import PlanView from "./PlanView";
 import { usePlanner, type Step } from "./PlannerProvider";
 import SelectionBar from "./SelectionBar";
 import StatePanel from "./StatePanel";
-import { LodgingList, WeatherCard } from "./SidePanels";
+import { WeatherCard } from "./SidePanels";
 import Mascot from "./art/Mascot";
 import TripChips from "./TripChips";
 import ViewSwitch from "./ViewSwitch";
@@ -23,17 +26,21 @@ import { SkeletonCard, SkeletonList, fadeIn } from "./Skeleton";
 import ui from "./ui.module.css";
 import s from "./Planner.module.css";
 
+const PAGE_SIZE = 10;
+
 export default function Planner() {
   const t = useTranslations();
   const auth = useAuth();
   const uid = auth.user?.uid ?? null;
   const {
     step, setStep, form, errors, setErrors, apiError, busy, cands, selection, plan, dirty,
-    importing, importError, clearImportError, resuming, loading, blocked, searchCandidates, runPlan, toggle, editStops, restoreStops, editConditions, resetAll,
+    importing, importError, clearImportError, resuming, loading, blocked, searchCandidates, runPlan, toggle, addSpot, unselect, editStops, restoreStops, editConditions, resetAll,
     attach, conditionStep, returnToSummary, nextConditionStep, prevConditionStep, jumpConditionStep, inProgress, editForm,
   } = usePlanner();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const listRef = useRef<HTMLElement>(null);
   const [candView, setCandView] = useState<"list" | "map">("list");
+  const [pageState, setPageState] = useState<{ key: string | null; n: number }>({ key: null, n: 0 });
   const [limitHit, setLimitHit] = useState(false);
   const [fromEdit, setFromEdit] = useState(false);
   useLayoutEffect(() => () => setFromEdit(false), []);
@@ -42,14 +49,25 @@ export default function Planner() {
     editConditions();
   };
   const titles = useEndpointTitles();
-  const candScene = useMemo(
-    () => (cands ? candidateScene(cands, selection.map((x) => x.place_id), titles) : null),
-    [cands, selection, titles],
-  );
-  const types = useMemo(
-    () => Object.fromEntries((cands?.candidates ?? []).map((c) => [c.place_id, c.primary_type])),
-    [cands],
-  );
+  const pages = Math.max(1, Math.ceil((cands?.candidates.length ?? 0) / PAGE_SIZE));
+  const page = pageState.key === (cands?.query_id ?? null) ? Math.min(pageState.n, pages - 1) : 0;
+  const candScene = useMemo(() => {
+    if (!cands) return null;
+    const ids = selection.map((x) => x.place_id);
+    const onPage = cands.candidates.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+    const shown = new Set(onPage.map((c) => c.place_id));
+    const picked = cands.candidates.filter((c) => ids.includes(c.place_id) && !shown.has(c.place_id));
+    const spots = selection.flatMap((x) =>
+      x.spot ? [{ place_id: x.place_id, name: x.name, location: x.spot.location ? { ...x.spot.location, source: "open_data" as const } : null }] : [],
+    );
+    return candidateScene({ start: cands.start, end: cands.end, candidates: [...onPage, ...picked, ...spots] }, ids, titles);
+  }, [cands, selection, titles, page]);
+  const types = useMemo(() => {
+    const entries: [string, string | null][] = (cands?.candidates ?? []).map((c) => [c.place_id, c.primary_type]);
+    for (const x of selection) if (x.spot) entries.push([x.place_id, x.spot.primary_type]);
+    return Object.fromEntries(entries);
+  }, [cands, selection]);
+  const spotAreas = useSpotWeather(step === "candidates" ? cands : null, selection, form);
   const mapState = mapStateOf(Boolean(auth.member), cands?.map);
 
   useEffect(() => attach(), [attach]);
@@ -144,6 +162,18 @@ export default function Planner() {
             toggle(c);
           }
         };
+        const remove = (id: string) => {
+          if (blocked) return;
+          setLimitHit(false);
+          unselect(id);
+        };
+        const all = cands?.candidates ?? [];
+        const pageItems = all.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+        const goPage = (n: number) => {
+          setPageState({ key: cands?.query_id ?? null, n });
+          listRef.current?.scrollIntoView({ block: "start" });
+        };
+        const routeWeather = routeAreas(cands, selection, spotAreas);
         return (
           <div className={s.candLayout} data-view={mapState === "ready" ? candView : "list"}>
             <div className={s.candTop}>
@@ -187,7 +217,26 @@ export default function Planner() {
               </div>
               {weather && form.date && (
                 <div className={s.candWeather}>
-                  <WeatherCard weather={weather} date={form.date} depart={form.depart_time} arrive={form.return_time} />
+                  <WeatherCard weather={weather} areas={routeWeather} date={form.date} depart={form.depart_time} arrive={form.return_time} />
+                </div>
+              )}
+              {cands && (
+                <div className={s.candAdd}>
+                  <AddSpot
+                    ages={form.children.filter((x): x is number => x !== null)}
+                    candidates={all}
+                    pageSize={PAGE_SIZE}
+                    selection={selection}
+                    blocked={blocked}
+                    onToggleCandidate={(c) => pick(c.place_id)}
+                    onAdd={(item) => {
+                      if (blocked) return;
+                      setLimitHit(false);
+                      addSpot(item);
+                    }}
+                    onRemove={remove}
+                    onLimit={() => setLimitHit(true)}
+                  />
                 </div>
               )}
               {member && mapState === "ready" && (
@@ -199,13 +248,10 @@ export default function Planner() {
                   )}
                 </div>
               )}
-              <div className={s.candLodging}>
-                {cands ? <LodgingList lodging={cands.lodging} /> : <SkeletonCard lines={2} />}
-              </div>
             </div>
 
             <div className={s.candMain}>
-              <section className={s.candList} aria-label={t("candidates.listLabel")}>
+              <section className={s.candList} ref={listRef} aria-label={t("candidates.listLabel")}>
                 {!cands ? (
                   <SkeletonList count={4} />
                 ) : (
@@ -214,7 +260,7 @@ export default function Planner() {
                       <StatePanel
                         tone="empty"
                         inline
-                        title={t("candidates.empty")}
+                        title={t(form.endSame ? "candidates.empty" : "candidates.emptyRoute")}
                         description={<p>{t("candidates.emptyHint")}</p>}
                         actions={
                           <button type="button" className={ui.primary} onClick={restart}>
@@ -224,12 +270,14 @@ export default function Planner() {
                       />
                     ) : (
                       <CandidateList
-                        items={cands.candidates}
+                        items={pageItems}
                         selected={selection.map((x) => x.place_id)}
                         onToggle={(c) => pick(c.place_id)}
                         onLimit={() => setLimitHit(true)}
                         rain={rain}
                         rainLimit={weather?.threshold_percent}
+                        shared={sharedWarnings(all)}
+                        pager={pages > 1 ? { page, total: pages, onChange: goPage } : null}
                       />
                     )}
                   </div>
@@ -244,7 +292,7 @@ export default function Planner() {
                 busy={blocked}
                 sorting={busy && !resuming}
                 limitHit={limitHit && selection.length >= 5}
-                onRemove={pick}
+                onRemove={remove}
                 onSort={() => runPlan("sort")}
               />
             </div>

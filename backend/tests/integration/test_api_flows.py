@@ -65,9 +65,68 @@ async def test_guest_candidates_no_history_no_coords(env):
     assert "weather" in st.google.calls and body["weather"] is None
     assert "place_hours" not in st.google.calls
     for x in body["candidates"]:
-        assert "hours" not in x
-        assert any(w["code"] == "hours_checked_when_planning" for w in x["warnings"])
-        assert not any(w["code"] == "hours_unknown" for w in x["warnings"])
+        assert "hours" not in x and x["end_distance_m"] is None
+        assert not any(w["code"] in ("hours_checked_when_planning", "hours_unknown") for w in x["warnings"])
+
+
+async def test_start_and_end_places_are_not_listed_as_candidates(env):
+    c, st, ids = env["client"], env["st"], env["ids"]
+    museum, factory, park = (str(ids[k]) for k in ("museum", "factory", "park"))
+    body = cond(start={"type": "place_ref", "place_id": museum}, end={"type": "place_ref", "place_id": factory})
+    r = await c.post("/v1/trips/candidates", json={"query_id": v7(), "conditions": body})
+    assert r.status_code == 200, r.text
+    assert [x["place_id"] for x in r.json()["candidates"]] == [park]
+    st.google.locations["ChIJmuseum"] = (25.0400, 121.5600)
+    picked = cond(start={"type": "google_place", "google_place_id": "ChIJmuseum", "label": "博物館"})
+    r = await c.post("/v1/trips/candidates", json={"query_id": v7(), "conditions": picked})
+    assert r.status_code == 200, r.text
+    assert museum not in {x["place_id"] for x in r.json()["candidates"]}
+    r = await c.post("/v1/trips/spots/search", json={"q": "兒童探索", "children_ages": [4]})
+    assert [x["place_id"] for x in r.json()["items"]] == [museum]
+
+
+async def test_spot_search_finds_listed_places_by_name_without_google(env):
+    c, st = env["client"], env["st"]
+    r = await c.post("/v1/trips/spots/search", json={"q": "糖果", "children_ages": [4]})
+    assert r.status_code == 200, r.text
+    items = r.json()["items"]
+    assert [x["name"] for x in items] == ["糖果觀光工廠"]
+    assert items[0]["age"] == "estimated" and items[0]["default_stay"]["minutes"] > 0
+    assert items[0].get("location") is None
+    r = await c.post("/v1/trips/spots/search", json={"q": "兒童 博物館", "children_ages": [4]})
+    assert [x["name"] for x in r.json()["items"]] == ["兒童探索博物館"]
+    r = await c.post("/v1/trips/spots/search", json={"q": "沒有這個景點", "children_ages": [4]})
+    assert r.json()["items"] == []
+    r = await c.post("/v1/trips/spots/search", json={"q": "  ", "children_ages": [4]})
+    assert r.status_code == 422
+    assert st.google.calls == []
+
+
+async def test_spot_weather_looks_up_picked_places_only(env):
+    c, st, ids = env["client"], env["st"], env["ids"]
+    st.google.forecast = [
+        {
+            "displayDate": {"year": 2026, "month": 10, "day": 22},
+            "maxTemperature": {"degrees": 25.2, "unit": "CELSIUS"},
+            "minTemperature": {"degrees": 18.0, "unit": "CELSIUS"},
+            "daytimeForecast": {
+                "interval": {"startTime": "2026-10-21T23:00:00Z", "endTime": "2026-10-22T11:00:00Z"},
+                "precipitation": {"probability": {"percent": 30, "type": "RAIN"}},
+                "weatherCondition": {"type": "PARTLY_CLOUDY"},
+            },
+        }
+    ]
+    picks = [str(ids["museum"]), str(ids["factory"])]
+    r = await c.post("/v1/trips/spots/weather", json={"conditions": cond(), "place_ids": picks})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert st.google.calls.count("weather") == 1 and len(body["areas"]) == 1
+    assert body["place_areas"] == {picks[0]: 0, picks[1]: 0}
+    area = body["areas"][0]
+    assert (area["temp_min"], area["temp_max"], area["roles"]) == (18, 25, [])
+    assert area["parts"][0]["condition"] == "PARTLY_CLOUDY"
+    r = await c.post("/v1/trips/spots/weather", json={"conditions": cond(), "place_ids": [picks[0], picks[0]]})
+    assert r.status_code == 422
 
 
 async def test_member_search_creates_single_history_and_conflicts(env):

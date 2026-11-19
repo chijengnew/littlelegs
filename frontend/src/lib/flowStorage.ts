@@ -3,11 +3,26 @@ import { clearGuestPacking } from "./packingStorage";
 
 const KEY = "littlelegs:flow:v1";
 
+export type SpotInfo = {
+  address: string | null;
+  city: string | null;
+  primary_type: string | null;
+  location?: { lat: number; lng: number } | null;
+};
+
+export type StoredStop = {
+  place_id: string;
+  name: string;
+  stay_minutes: number | null;
+  default_stay_minutes?: number;
+  spot?: SpotInfo;
+};
+
 export type StoredFlow = {
   form: FormState;
   queryId: string | null;
   submittedKey: string | null;
-  selection: { place_id: string; name: string; stay_minutes: number | null; default_stay_minutes?: number }[];
+  selection: StoredStop[];
   ownerUid?: string | null;
   searched?: boolean;
   ordered?: boolean;

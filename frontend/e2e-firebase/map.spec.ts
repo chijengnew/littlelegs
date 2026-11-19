@@ -4,7 +4,7 @@ import { login, verified } from "./accounts";
 const START_QUERY = process.env.E2E_START_QUERY || "台北101";
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-test("已驗證會員：候選頁與行程頁顯示 Google 地圖，2 個景點依順序連線並註明示意；座標不寫入 sessionStorage", async ({ page }) => {
+test("已驗證會員：候選頁與行程頁顯示 Google 地圖，2 個景點依順序連線並註明示意；候選與行程的座標不寫入 sessionStorage", async ({ page }) => {
   test.skip(!verified.email || !verified.password, "未設定 E2E_VERIFIED_EMAIL／E2E_VERIFIED_PASSWORD");
   test.setTimeout(120_000);
   await login(page, verified);

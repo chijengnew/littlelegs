@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import PlaceArt from "./art/PlaceArt";
 import type { EditStop } from "./PlanView";
-import { CloseIcon } from "./icons";
+import { ChunkyCloseIcon, CloseIcon } from "./icons";
 import ui from "./ui.module.css";
 import s from "./SelectionBar.module.css";
 
@@ -71,13 +71,13 @@ export default function SelectionBar({ selection, types, busy, sorting, limitHit
                 <span className={s.chipName}>{x.name}</span>
                 <button
                   type="button"
-                  className={s.chipRemove}
+                  className={ui.removeBtnSmall}
                   data-id={x.place_id}
                   disabled={busy}
                   onClick={() => removeChip(x.place_id)}
                   aria-label={t("unselect", { name: x.name })}
                 >
-                  <CloseIcon size={16} />
+                  <ChunkyCloseIcon size={16} />
                 </button>
               </li>
             ))}

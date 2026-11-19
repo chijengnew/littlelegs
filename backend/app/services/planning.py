@@ -24,22 +24,24 @@ from app.domain.schemas import Conditions, StopIn
 from app.domain.solver_runner import SolverTimeout, run_solver
 from app.domain.validation import check_departure_future, check_new_search_date, departure
 from app.domain.weather import THRESHOLD, WeatherJudgement, describe_uncovered, judge, request_params
-from app.domain.weather_areas import Area, AreaPoint, district_of, group_points
+from app.domain.weather_areas import Area, AreaPoint, full_district, group_points
 from app.errors import ApiError
 from app.external.google import Deadline, GoogleError, MatrixElement
-from app.geo import haversine_m
+from app.geo import haversine_m, route_position
 from app.ratelimit import QuotaExceeded, quota_api_error
 from app.services import history as history_svc
 from app.services.endpoints import ResolvedEndpoint, resolve
-from app.services.places import PlaceData, candidates_within, load_places, lodging_near
+from app.services.places import PlaceData, candidates_along, load_places, lodging_near, search_attractions
 from app.services.users import CurrentUser
 from app.state import AppState
 from app.timeutil import TPE, local_dt, local_today
 
 log = logging.getLogger("littlelegs.planning")
 
-CANDIDATE_RADIUS_M = 30_000
-CANDIDATE_TOP = 15
+CANDIDATE_RADIUS_M = 50_000
+CANDIDATE_TOP = 50
+SPOT_SEARCH_LIMIT = 8
+MAX_STOP_AREAS = 7
 LODGING_RADIUS_M = 10_000
 LODGING_TOP = 10
 RECHECK_MAX_OFFSET = 6
@@ -53,6 +55,7 @@ SOURCE_MAP_CANDIDATES = {
     "candidates[].indoor": "open_data|manual",
     "candidates[].age": "open_data|manual|system",
     "candidates[].distance_m": "system",
+    "candidates[].end_distance_m": "system",
     "candidates[].default_stay": "open_data|system",
     "candidates[].weather_area": "system",
     "weather": "google",
@@ -98,9 +101,14 @@ class WeatherResult:
     areas: list[AreaWeather] = field(default_factory=list)
     rain_filter: bool = False
     index: dict[str, int] = field(default_factory=dict)
+    far: set[str] = field(default_factory=set)
 
     def area_of(self, key: str) -> int | None:
         return self.index.get(key)
+
+    def exact_area_of(self, key: str) -> int | None:
+        """離所在區超過 10 km（區數已滿而併入最近一區）的地點回 None，畫面另查它自己的天氣。"""
+        return None if key in self.far else self.index.get(key)
 
     def status_for(self, key: str) -> str:
         i = self.index.get(key)
@@ -116,10 +124,17 @@ class WeatherResult:
         return any(x.judgement.parts for x in self.areas) or (self.judgement is not None and bool(self.judgement.parts))
 
 
+def _place_point(p: PlaceData) -> AreaPoint:
+    return AreaPoint(p.ref, p.lat, p.lon, full_district(p.address), p.city)
+
+
 def _area_points(start: ResolvedEndpoint, end: ResolvedEndpoint, places: list[PlaceData]) -> list[AreaPoint]:
-    pts = [AreaPoint("start", start.lat, start.lon, district_of(start.place_address))]
-    pts += [AreaPoint(p.ref, p.lat, p.lon, district_of(p.address, p.city)) for p in places]
-    pts.append(AreaPoint("end", end.lat, end.lon, district_of(end.place_address)))
+    """起點、終點先放，起終點各自成區、不會被沿途景點擠掉；景點依呼叫端給的順序（排名或行程）放入。"""
+    pts = [
+        AreaPoint("start", start.lat, start.lon, full_district(start.place_address), anchor=True),
+        AreaPoint("end", end.lat, end.lon, full_district(end.place_address), anchor=True),
+    ]
+    pts += [_place_point(p) for p in places]
     return pts
 
 
@@ -132,10 +147,11 @@ async def _resolve_endpoints(ctx: Ctx, c: Conditions) -> tuple[ResolvedEndpoint,
     return start, end
 
 
-async def _weather(ctx: Ctx, c: Conditions, points: list[AreaPoint]) -> WeatherResult:
+async def _weather(ctx: Ctx, c: Conditions, points: list[AreaPoint], split: bool = False) -> WeatherResult:
     """出遊日在今天起 10 天內就查沿途天氣，不論是否勾選「下雨只排室內」；今天起第 10 天以後不呼叫。
 
-    地點依距離分成最多 6 區、每區一次每日預報。勾選時各地點依所在區判斷是否只排室內，
+    候選搜尋依距離分成最多 6 區；行程與已選景點（split=True）另把不同行政區分開，最多 7 區（起點、終點與 5 個景點）。
+    每區一次每日預報（不快取）。勾選時各地點依所在區判斷是否只排室內，
     查詢失敗的區標為 unverified 並使結果成為 partial；沒勾選時失敗的區直接不列出。
     """
     rain = c.rain_indoor_only
@@ -156,11 +172,13 @@ async def _weather(ctx: Ctx, c: Conditions, points: list[AreaPoint]) -> WeatherR
                 days = None
         return AreaWeather(a, judge(days, c.date, c.t_depart, c.t_return), days is not None)
 
-    found = list(await asyncio.gather(*(lookup(a) for a in group_points(points))))
+    groups = group_points(points, max_areas=MAX_STOP_AREAS, split_districts=True) if split else group_points(points)
+    found = list(await asyncio.gather(*(lookup(a) for a in groups)))
     failed = any(not x.ok for x in found)
     areas = found if rain else [x for x in found if x.ok]
     index = {k: i for i, x in enumerate(areas) for k in x.area.keys}
-    return WeatherResult(None, rain and failed, areas, rain, index)
+    far = {k for a in groups for k in a.far}
+    return WeatherResult(None, rain and failed, areas, rain, index, far)
 
 
 async def _mark_place_id_not_found(ctx: Ctx, place_id: uuid.UUID) -> None:
@@ -260,14 +278,47 @@ def _hours_out(info: OpeningInfo | None) -> dict | None:
 
 def _parts_out(j: WeatherJudgement) -> list[dict]:
     return [
-        {"label": p.label, "start": _iso(p.start), "end": _iso(p.end), "percent": p.percent, "type": p.ptype}
+        {
+            "label": p.label,
+            "start": _iso(p.start),
+            "end": _iso(p.end),
+            "percent": p.percent,
+            "type": p.ptype,
+            "condition": p.condition,
+            "uv_index": p.uv,
+            "thunder_percent": p.thunder,
+        }
         for p in j.parts
     ]
 
 
-def _weather_out(w: WeatherResult, keep: list[int] | None = None) -> dict | None:
-    """頂層欄位沿用舊格式（parts 為起點所在區）；areas 為沿途分區，keep 指定要列出的區。"""
-    shown = w.areas if keep is None else [w.areas[i] for i in keep]
+def _day_out(j: WeatherJudgement) -> dict:
+    d = j.day
+    return {
+        "temp_max": None if d is None else d.temp_max,
+        "temp_min": None if d is None else d.temp_min,
+        "feels_max": None if d is None else d.feels_max,
+        "feels_min": None if d is None else d.feels_min,
+        "sunset": None if d is None else _iso(d.sunset),
+    }
+
+
+def _area_out(x: AreaWeather) -> dict:
+    return {
+        "label": x.area.label,
+        "roles": [r for r in ("start", "end") if r in x.area.keys],
+        "status": x.judgement.status,
+        "max_precipitation_percent": x.judgement.max_percent,
+        "parts": _parts_out(x.judgement),
+        "uncovered": describe_uncovered(x.judgement),
+        "note": x.judgement.note,
+        **_day_out(x.judgement),
+    }
+
+
+def _weather_out(w: WeatherResult) -> dict | None:
+    """頂層欄位沿用舊格式（parts 為起點所在區）；areas 為沿途分區，索引與 candidates[].weather_area 對應。"""
+    shown = w.areas
     if not shown:
         j = w.judgement
         if j is None:
@@ -304,18 +355,7 @@ def _weather_out(w: WeatherResult, keep: list[int] | None = None) -> dict | None
         "uncovered": describe_uncovered(first),
         "source": "google",
         "rain_filter": w.rain_filter,
-        "areas": [
-            {
-                "label": x.area.label,
-                "roles": [r for r in ("start", "end") if r in x.area.keys],
-                "status": x.judgement.status,
-                "max_precipitation_percent": x.judgement.max_percent,
-                "parts": _parts_out(x.judgement),
-                "uncovered": describe_uncovered(x.judgement),
-                "note": x.judgement.note,
-            }
-            for x in shown
-        ],
+        "areas": [_area_out(x) for x in shown],
     }
 
 
@@ -365,6 +405,45 @@ async def candidate_search(st: AppState, user: CurrentUser | None, query_id: str
     return result
 
 
+async def spot_search(st: AppState, user: CurrentUser | None, q: str, ages: list[int]) -> dict:
+    """候選頁「加入其他景點」：依名稱搜尋與候選清單同一批景點（不限距離與排名），不呼叫 Google。"""
+    async with st.factory() as s:
+        rows = await search_attractions(s, q, SPOT_SEARCH_LIMIT)
+    items = []
+    for p in rows:
+        stay, src = default_stay(p, None)
+        item: dict[str, Any] = {
+            "place_id": p.ref,
+            "name": p.name,
+            "address": p.address,
+            "city": p.city,
+            "primary_type": p.primary_type,
+            "age": evaluate(p, 0.0, ages, [], []).age,
+            "default_stay": {"minutes": stay, "source": src, "estimated": True},
+        }
+        if user is not None:
+            item["location"] = {"lat": p.lat, "lng": p.lon, "source": "open_data"}
+        items.append(item)
+    return {"items": items}
+
+
+async def spot_weather(st: AppState, c: Conditions, place_ids: list[str]) -> dict:
+    """已選景點自己所在區的天氣（候選搜尋時沒有涵蓋到的景點）；不需要起終點，每區一次每日預報。"""
+    ctx = Ctx(st, st.clock(), Deadline(st.settings.limits.request_deadline_s), None)
+    async with st.factory() as s:
+        places = await load_places(s, [uuid.UUID(x) for x in place_ids])
+    found = [places.get(uuid.UUID(x)) for x in place_ids]
+    pts = [_place_point(x) for x in found if x is not None and x.kind == "attraction"]
+    if not pts:
+        return {"areas": [], "place_areas": {}, "threshold_percent": THRESHOLD}
+    w = await _weather(ctx, c, pts, split=True)
+    return {
+        "areas": [_area_out(x) for x in w.areas],
+        "place_areas": dict(w.index),
+        "threshold_percent": THRESHOLD,
+    }
+
+
 async def _history_revision(st: AppState, hid: uuid.UUID) -> int | None:
     from app.db.models import History
 
@@ -374,35 +453,42 @@ async def _history_revision(st: AppState, hid: uuid.UUID) -> int | None:
 
 
 async def _candidate_core(ctx: Ctx, c: Conditions) -> dict:
+    """起點到終點直線兩側 50 km 內的景點，取 50 個並依路線順序排列。
+
+    起點與終點本身不列入（本專案地點，或 Google Place ID 相同的地點），要排進行程時以加入其他景點的名稱搜尋加入。
+    直線約每 10 km 切一段，段內依偏好與到直線的距離（含年齡換算）排序，各段平均挑選；
+    來回行程只有一段，等於依到起點的距離排序。天氣分區也依各段輪流的順序放入，讓分區分散在路線上。
+    """
     member = ctx.user is not None
     start, end = await _resolve_endpoints(ctx, c)
     google_used = start.coord_source == "google" or end.coord_source == "google"
+    round_trip = _loc_key(start) == _loc_key(end)
     async with ctx.st.factory() as s:
-        pool = await candidates_within(s, start.lat, start.lon, CANDIDATE_RADIUS_M)
+        pool = await candidates_along(s, start.lat, start.lon, end.lat, end.lon, CANDIDATE_RADIUS_M)
         lodging = await lodging_near(s, end.lat, end.lon, LODGING_RADIUS_M)
 
+    own_refs = {r.place_ref for r in (start, end) if r.place_ref}
+    own_gids = {r.google_place_id for r in (start, end) if r.google_place_id}
     evals = []
     for p, d in pool:
+        if p.ref in own_refs or (p.google_place_id is not None and p.google_place_id in own_gids):
+            continue
         ev = evaluate(p, d, c.children_ages, c.facility_prefs, c.type_prefs)
         if ev.age == "unsuitable":
             continue
+        ev.start_m = haversine_m(start.lat, start.lon, p.lat, p.lon)
+        ev.end_m = None if round_trip else haversine_m(end.lat, end.lon, p.lat, p.lon)
+        ev.route_t = route_position(p.lat, p.lon, start.lat, start.lon, end.lat, end.lon)[1]
         evals.append(ev)
 
-    near_first = sorted(evals, key=lambda e: e.distance_m)
-    weather = await _weather(ctx, c, _area_points(start, end, [e.place for e in near_first]))
+    route_m = 0.0 if round_trip else haversine_m(start.lat, start.lon, end.lat, end.lon)
+    segs = ranking.route_segments(evals, route_m)
+    weather = await _weather(ctx, c, _area_points(start, end, [e.place for e in ranking.interleave(segs)]))
     google_used |= weather.used_google
-    evals = [
-        e
-        for e in evals
-        if not weather.triggered_for(e.place.ref) or e.indoor_state in ("indoor_confirmed", "indoor_inferred")
-    ]
-    evals.sort(key=ranking.initial_rank_key)
-    top = evals[:CANDIDATE_TOP]
-    top.sort(key=ranking.rerank_key)
+    indoor = ("indoor_confirmed", "indoor_inferred")
+    keep = [[e for e in seg if not weather.triggered_for(e.place.ref) or e.indoor_state in indoor] for seg in segs]
+    top = ranking.balanced_pick(keep, CANDIDATE_TOP)
 
-    keys = ["start", "end", *(e.place.ref for e in top)]
-    keep = sorted({i for k in keys if (i := weather.area_of(k)) is not None})
-    pos = {i: n for n, i in enumerate(keep)}
     out = []
     for ev in top:
         p = ev.place
@@ -416,7 +502,8 @@ async def _candidate_core(ctx: Ctx, c: Conditions) -> dict:
             "name": p.name,
             "address": p.address,
             "city": p.city,
-            "distance_m": round(ev.distance_m),
+            "distance_m": round(ev.start_m if ev.start_m is not None else ev.distance_m),
+            "end_distance_m": None if ev.end_m is None else round(ev.end_m),
             "distance_note": "直線距離，非開車距離",
             "primary_type": p.primary_type,
             "types": p.types,
@@ -430,8 +517,7 @@ async def _candidate_core(ctx: Ctx, c: Conditions) -> dict:
             "reasons": _reason_objs(reasons, ev.facility_hits),
             "warnings": _warn_objs(set(warnings)),
         }
-        area = weather.area_of(p.ref)
-        item["weather_area"] = None if area is None else pos[area]
+        item["weather_area"] = weather.exact_area_of(p.ref)
         if member:
             item["location"] = {"lat": p.lat, "lng": p.lon, "source": "open_data"}
         out.append(item)
@@ -442,7 +528,7 @@ async def _candidate_core(ctx: Ctx, c: Conditions) -> dict:
         "operation": operation,
         "start": _endpoint_out(start, member),
         "end": _endpoint_out(end, member),
-        "weather": _weather_out(weather, keep),
+        "weather": _weather_out(weather),
         "candidates": out,
         "candidate_count": len(out),
         "lodging": lodging_out,
@@ -549,7 +635,7 @@ async def _plan_core(ctx: Ctx, c: Conditions, stops: list[StopPlan], mode: str) 
         except (GoogleError, QuotaExceeded):
             return None, True
 
-    weather_t = asyncio.create_task(_weather(ctx, c, _area_points(start, end, [sp.place for sp in stops])))
+    weather_t = asyncio.create_task(_weather(ctx, c, _area_points(start, end, [sp.place for sp in stops]), split=True))
     hours_t = asyncio.create_task(_hours(ctx, [sp.place for sp in stops], c.date))
     matrix_t = asyncio.create_task(matrix())
     weather = await weather_t
@@ -786,4 +872,12 @@ async def recheck_saved(
     return resp
 
 
-__all__ = ["candidate_search", "plan", "recheck_saved", "recheck_eligibility", "UNVERIFIED_WARNINGS"]
+__all__ = [
+    "candidate_search",
+    "plan",
+    "recheck_saved",
+    "recheck_eligibility",
+    "spot_search",
+    "spot_weather",
+    "UNVERIFIED_WARNINGS",
+]

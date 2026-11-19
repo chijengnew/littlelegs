@@ -96,14 +96,17 @@ function routeWeather(date: string, rainFilter: boolean): S["WeatherOut"] {
     parts: [day(30), night(70)],
     rain_filter: rainFilter,
     areas: [
-      { label: "臺北市中正區", roles: ["start", "end"], status: "not_triggered", max_precipitation_percent: 30, parts: [day(30), night(70)], uncovered: [], note: null },
+      {
+        label: "臺北市中正區", roles: ["start", "end"], status: "not_triggered", max_precipitation_percent: 30,
+        parts: [{ ...day(30), condition: "PARTLY_CLOUDY" }, night(70)], uncovered: [], note: null, temp_min: 18, temp_max: 24,
+      },
       { label: "新北市石碇區", roles: [], status: "triggered", max_precipitation_percent: 80, parts: [day(80)], uncovered: [], note: null },
     ],
   };
 }
 
 for (const rainFilter of [false, true]) {
-  test(`沿途天氣：各區一行、景點卡片顯示所在區的降水機率（下雨只排室內：${rainFilter ? "有" : "沒"}勾）`, async ({ page }) => {
+  test(`沿途天氣：先列起終點，選了景點再加上它所在的區；卡片顯示所在區的降水機率（下雨只排室內：${rainFilter ? "有" : "沒"}勾）`, async ({ page }) => {
     await mockApi(page);
     await withCandidates(page, (date) => ({
       weather: routeWeather(date, rainFilter),
@@ -117,12 +120,15 @@ for (const rainFilter of [false, true]) {
     await searchCandidates(page);
 
     const weather = page.getByRole("region", { name: "沿途天氣" });
-    const rows = weather.getByRole("listitem");
-    await expect(rows).toHaveCount(2);
+    const rows = weather.getByRole("list").first().getByRole("listitem");
+    await expect(rows).toHaveCount(1);
     await expect(rows.nth(0)).toContainText("臺北市中正區");
     await expect(rows.nth(0)).toContainText("起點");
     await expect(rows.nth(0)).toContainText("終點");
+    await expect(rows.nth(0)).toContainText("晴時多雲 18–24°");
     await expect(rows.nth(0)).toContainText("30%");
+    await page.getByRole("checkbox", { name: `選擇${CENTER.name}` }).check();
+    await expect(rows).toHaveCount(2);
     await expect(rows.nth(1)).toContainText("新北市石碇區");
     await expect(rows.nth(1)).toContainText("80%");
 
@@ -183,7 +189,7 @@ test("從首頁進入設定條件時有「回首頁」；從選擇景點頁按�
   await expect(page.getByRole("link", { name: "回首頁" })).toBeVisible();
 });
 
-test("桌機 1280×720：捲到底時，修改條件、沿途天氣與旅宿仍在畫面上", async ({ page }) => {
+test("桌機 1280×720：捲到底時，修改條件、沿途天氣與加入其他景點仍在畫面上，候選頁沒有旅宿", async ({ page }) => {
   await mockApi(page);
   await withCandidates(page, (date) => ({
     candidates: many(8).map((c) => ({ ...c, weather_area: 0 })),
@@ -195,7 +201,8 @@ test("桌機 1280×720：捲到底時，修改條件、沿途天氣與旅宿仍�
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await expect(page.getByRole("button", { name: "修改條件" })).toBeInViewport();
   await expect(page.getByRole("region", { name: "沿途天氣" })).toBeInViewport();
-  await expect(page.getByRole("heading", { name: "終點附近旅宿" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "加入其他景點" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "終點附近旅宿" })).toHaveCount(0);
 });
 
 

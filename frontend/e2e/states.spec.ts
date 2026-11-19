@@ -41,7 +41,7 @@ test("沒有候選景點：空白狀態提供修改條件，按下後回到設�
   });
   await page.goto("/planner");
   await searchCandidates(page);
-  await expect(page.getByRole("heading", { name: "附近 30 公里內沒有符合條件的候選景點" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "起點 50 公里內沒有符合條件的候選景點" })).toBeVisible();
   await expect(page.getByRole("button", { name: "自動排出行程" })).toBeDisabled();
   await page.getByRole("region", { name: "候選景點清單" }).getByRole("button", { name: "修改條件" }).click();
   await expect(page.getByRole("heading", { name: "什麼時候出發？" })).toBeVisible();

@@ -36,6 +36,34 @@ const candidate = (place_id: string, name: string, primary_type: string, distanc
 export const MUSEUM = candidate("0190a000-0000-7000-8000-000000000002", "測試博物館", "museum", 1200);
 export const CENTER = candidate("0190a000-0000-7000-8000-000000000003", "測試親子館", "parent_child_center", 2500);
 
+export const ZOO: S["SpotItem"] = {
+  place_id: "0190a000-0000-7000-8000-000000000009",
+  name: "測試動物園",
+  address: "新竹市東區測試路9號",
+  city: "新竹市",
+  primary_type: "zoo",
+  age: "estimated",
+  default_stay: { minutes: 120, source: "type_default", estimated: true },
+  location: null,
+};
+
+const SPOTS: S["SpotItem"][] = [
+  ZOO,
+  { ...ZOO, place_id: MUSEUM.place_id, name: MUSEUM.name, address: null, city: "臺北市", primary_type: "museum" },
+];
+
+export function spotArea(label: string, percent: number, date: string): S["WeatherAreaOut"] {
+  return {
+    label,
+    roles: [],
+    status: "not_triggered",
+    max_precipitation_percent: percent,
+    parts: [{ label: "日間", start: `${date}T07:00:00+08:00`, end: `${date}T19:00:00+08:00`, percent, type: "RAIN" }],
+    uncovered: [],
+    note: null,
+  };
+}
+
 const endpoint: S["EndpointOut"] = { type: "place_ref", place_id: START.place_id, location: null };
 const lockedMap: S["MapHints"] = { mode: "locked_illustration", message: "登入後可查看地圖", connect_line: null, line_note: null };
 
@@ -160,6 +188,15 @@ export async function mockApi(page: Page, { delayMs = 0, feedbackLimit = 100 }: 
     const json = (data: unknown) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(data) });
     if (req.method() === "POST" && path === "/v1/endpoints/places/search") return json({ items: [START] });
     if (req.method() === "POST" && path === "/v1/trips/candidates") return json(candidateResponse(String(body?.query_id)));
+    if (req.method() === "POST" && path === "/v1/trips/spots/search") {
+      const words = String(body?.q ?? "").split(/\s+/).filter(Boolean);
+      return json({ items: SPOTS.filter((x) => words.every((w) => x.name.includes(w))) });
+    }
+    if (req.method() === "POST" && path === "/v1/trips/spots/weather") {
+      const ids = (body?.place_ids as string[]) ?? [];
+      const date = String((body?.conditions as { date?: string } | undefined)?.date ?? "");
+      return json({ areas: [spotArea("新竹市東區", 40, date)], place_areas: Object.fromEntries(ids.map((id) => [id, 0])), threshold_percent: 60 });
+    }
     if (req.method() === "POST" && path === "/v1/trips/sort") {
       const stops = [...(body?.stops as StopIn[])].reverse();
       return json(planResponse(String(body?.query_id), "auto", stops));

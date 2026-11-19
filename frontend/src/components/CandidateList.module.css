@@ -1,9 +1,42 @@
-.shared {
-  margin: 0;
-  padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--space-4) + 18px);
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--paper-100);
+}
+
+.shared {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: var(--space-1) var(--space-2) var(--space-1) 18px;
   color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.pager {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.pageBtns {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.pageBtn.pageBtn {
+  gap: 6px;
+  min-height: var(--control-h-compact);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
   font-size: var(--fs-sm);
 }
 

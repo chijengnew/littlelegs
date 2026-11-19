@@ -222,14 +222,17 @@
   gap: var(--space-4);
   min-width: 0;
 }
-.candLodging {
+.candAdd {
   order: 5;
 }
 .candWeather,
+.candAdd,
 .candMap,
-.candLodging,
 .candList {
   min-width: 0;
+}
+.candList {
+  scroll-margin-top: calc(var(--header-h) + var(--space-4));
 }
 
 .candBar {
@@ -246,7 +249,7 @@
 @media (max-width: 1199px) {
   .candLayout[data-view="list"] .candMap,
   .candLayout[data-view="map"] .candMain,
-  .candLayout[data-view="map"] .candLodging {
+  .candLayout[data-view="map"] .candAdd {
     display: none;
   }
 }
@@ -265,7 +268,7 @@
     display: none;
   }
   .candLayout {
-    --map-h: clamp(180px, calc(100dvh - var(--header-h) - 470px), 360px);
+    --map-h: clamp(180px, calc(100dvh - var(--header-h) - 620px), 360px);
     max-width: none;
     grid-template-columns: minmax(0, 1fr) 360px;
     grid-template-areas:
@@ -303,18 +306,13 @@
     min-height: var(--control-h);
     font-size: var(--fs-md);
   }
+  .candAdd {
+    order: 2;
+  }
   .candWeather,
+  .candAdd,
   .candMap {
     flex: none;
-  }
-  .candLodging {
-    display: flex;
-    flex-direction: column;
-    flex: 0 1 auto;
-    min-height: 160px;
-  }
-  .candLodging > section {
-    min-height: 0;
   }
 }
 
@@ -347,8 +345,5 @@
     padding: var(--space-2) 8px var(--space-4);
     overflow-y: auto;
     overscroll-behavior: contain;
-  }
-  .candLodging {
-    flex: none;
   }
 }

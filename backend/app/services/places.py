@@ -20,7 +20,7 @@ from app.db.models import (
     PlaceType,
     SourceRecord,
 )
-from app.geo import bounding_box, haversine_m
+from app.geo import bounding_box, distance_to_segment_m, haversine_m, route_box
 
 
 def reliable_place_id(google_place_id: str | None, status: str) -> str | None:
@@ -170,18 +170,21 @@ async def load_places(s: AsyncSession, ids: list[uuid.UUID]) -> dict[uuid.UUID, 
     return out
 
 
-async def candidates_within(
-    s: AsyncSession, lat: float, lon: float, radius_m: float = 30_000
+async def candidates_along(
+    s: AsyncSession, a_lat: float, a_lon: float, b_lat: float, b_lon: float, radius_m: float = 50_000
 ) -> list[tuple[PlaceData, float]]:
-    """先以經緯度 bounding box 查詢（索引 ix_places_geo），再算球面直線距離 ≤ radius（不是開車距離）。"""
-    la0, la1, lo0, lo1 = bounding_box(lat, lon, radius_m)
+    """起點到終點直線線段兩側 radius 內的候選景點，回傳 (地點, 到線段的直線距離)。
+
+    先以涵蓋起終點的 bbox 查詢（索引 ix_places_geo），再算到線段的距離；起終點相同時等於以起點為圓心。這不是開車距離。
+    """
+    la0, la1, lo0, lo1 = route_box(a_lat, a_lon, b_lat, b_lon, radius_m)
     q = _base_select().where(_eligible_clause(), Place.lat.between(la0, la1), Place.lon.between(lo0, lo1))
     rows = (await s.execute(q)).all()
     out: dict[uuid.UUID, PlaceData] = {}
     dist: dict[uuid.UUID, float] = {}
     for r in rows:
         p = _row_to_data(r.Place, True)
-        d = haversine_m(lat, lon, p.lat, p.lon)
+        d = distance_to_segment_m(p.lat, p.lon, a_lat, a_lon, b_lat, b_lon)
         if d <= radius_m:
             out[p.id], dist[p.id] = p, d
     await _attach(s, out)
@@ -217,6 +220,24 @@ async def search_by_name(s: AsyncSession, q: str, kind: str | None, limit: int) 
         await s.execute(_base_select().where(*cond).order_by(func.char_length(Place.name), Place.id).limit(limit))
     ).all()
     return [_row_to_data(r.Place, r.license_status == "verified") for r in rows]
+
+
+async def search_attractions(s: AsyncSession, q: str, limit: int) -> list[PlaceData]:
+    """候選頁「加入其他景點」：只查與候選清單同一批景點（不限距離），不呼叫 Google。
+
+    空白分開的每個關鍵字都要出現在名稱裡；「台」與「臺」視為同一個字。
+    """
+    words = [w.replace("台", "臺") for w in q.split()]
+    name = func.replace(Place.name, "台", "臺")
+    cond: list[ColumnElement[bool]] = [_eligible_clause()]
+    for w in words:
+        cond.append(name.like("%" + w.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_") + "%"))
+    rows = (
+        await s.execute(_base_select().where(*cond).order_by(func.char_length(Place.name), Place.id).limit(limit))
+    ).all()
+    out = {r.Place.id: _row_to_data(r.Place, True) for r in rows}
+    await _attach(s, out)
+    return list(out.values())
 
 
 async def place_detail(s: AsyncSession, pid: uuid.UUID) -> dict | None:

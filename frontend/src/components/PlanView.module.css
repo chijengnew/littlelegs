@@ -204,13 +204,6 @@
 .stopMove:hover:not(:disabled) {
   background: color-mix(in srgb, var(--blue-500) 18%, var(--surface));
 }
-.stopRemove {
-  background: var(--orange-50);
-  color: var(--orange-700);
-}
-.stopRemove:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--orange-500) 22%, var(--surface));
-}
 @media (max-width: 480px) {
   .stop {
     flex-wrap: wrap;

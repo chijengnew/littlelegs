@@ -98,38 +98,6 @@
   white-space: nowrap;
 }
 
-.chipRemove {
-  position: relative;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-.chipRemove::before {
-  content: "";
-  position: absolute;
-  inset: -8px;
-}
-.chipRemove svg {
-  width: 16px;
-  height: 16px;
-}
-.chipRemove:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--orange-500) 22%, var(--surface));
-  color: var(--text);
-}
-.chipRemove:disabled {
-  cursor: not-allowed;
-}
-
 @media (max-width: 359px) {
   .info {
     flex-basis: 100%;

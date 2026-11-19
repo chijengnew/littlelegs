@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { api, type Candidate, type CandidateResponse, type PlanResponse } from "@/lib/api/client";
+import { api, type Candidate, type CandidateResponse, type PlanResponse, type Schemas } from "@/lib/api/client";
 import { toUiError, type UiError } from "@/lib/api/problem";
 import { clearFlow, loadFlow, saveFlow } from "@/lib/flowStorage";
 import {
@@ -41,6 +41,8 @@ type PlannerValue = {
   searchCandidates: (opts?: { resume?: boolean }) => Promise<boolean>;
   runPlan: (mode: "sort" | "check") => Promise<void>;
   toggle: (c: Candidate) => void;
+  addSpot: (item: Schemas["SpotItem"]) => void;
+  unselect: (placeId: string) => void;
   editStops: (next: EditStop[]) => void;
   restoreStops: (next: EditStop[]) => void;
   editConditions: () => void;
@@ -288,7 +290,8 @@ export default function PlannerProvider({ children }: { children: ReactNode }) {
         if (resume) {
           setSelection((sel) => sel.flatMap((x) => {
             const c = data.candidates.find((c) => c.place_id === x.place_id);
-            return c ? [{ ...x, default_stay_minutes: c.default_stay.minutes }] : [];
+            if (c) return [{ ...x, spot: undefined, default_stay_minutes: c.default_stay.minutes }];
+            return x.spot ? [x] : [];
           }));
         } else {
           setSelection([]);
@@ -352,6 +355,21 @@ export default function PlannerProvider({ children }: { children: ReactNode }) {
       if (sel.length >= 5) return sel;
       return [...sel, { place_id: c.place_id, name: c.name, stay_minutes: null, default_stay_minutes: c.default_stay.minutes }];
     });
+  }
+
+  function addSpot(item: Schemas["SpotItem"]) {
+    const location = item.location ? { lat: item.location.lat, lng: item.location.lng } : null;
+    setSelection((sel) => {
+      if (sel.some((x) => x.place_id === item.place_id) || sel.length >= 5) return sel;
+      return [...sel, {
+        place_id: item.place_id, name: item.name, stay_minutes: null, default_stay_minutes: item.default_stay.minutes,
+        spot: { address: item.address, city: item.city, primary_type: item.primary_type, location },
+      }];
+    });
+  }
+
+  function unselect(placeId: string) {
+    setSelection((sel) => sel.filter((x) => x.place_id !== placeId));
   }
 
   function editStops(next: EditStop[]) {
@@ -449,7 +467,7 @@ export default function PlannerProvider({ children }: { children: ReactNode }) {
   const value: PlannerValue = {
     step, setStep, form, setForm, errors, setErrors, apiError, busy, queryId, cands, selection, plan, dirty, searched,
     importing, importError, clearImportError: () => setImportError(null), resuming, loading, blocked,
-    searchCandidates, runPlan, toggle, editStops, restoreStops, editConditions, startFrom, resetAll, attach,
+    searchCandidates, runPlan, toggle, addSpot, unselect, editStops, restoreStops, editConditions, startFrom, resetAll, attach,
     conditionStep, returnToSummary, nextConditionStep, prevConditionStep, jumpConditionStep,
     inProgress: step !== "conditions" || conditionStep > 0 || edited, editForm,
   };

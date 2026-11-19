@@ -33,8 +33,10 @@ function endpointPoints(start: Located, end: Located, titles: EndpointTitles): M
   return out;
 }
 
+type ScenePlace = Located & { place_id: string; name: string };
+
 export function candidateScene(
-  resp: Pick<CandidateResponse, "start" | "end" | "candidates">,
+  resp: Pick<CandidateResponse, "start" | "end"> & { candidates: readonly ScenePlace[] },
   selectedIds: readonly string[],
   titles: EndpointTitles,
 ): MapScene {

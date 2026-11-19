@@ -1,4 +1,6 @@
-from app.domain.weather_areas import AreaPoint, district_of, group_points
+from types import SimpleNamespace
+
+from app.domain.weather_areas import AreaPoint, district_of, full_district, group_points
 
 TAIPEI_MAIN = (25.0478, 121.5170)
 DAAN = (25.0263, 121.5436)
@@ -14,6 +16,8 @@ def test_district_of_handles_three_address_styles():
     assert district_of("302新竹縣竹北市縣政九路") == "新竹縣竹北市"
     assert district_of("中山路一段1號", "臺南市") == "臺南市"
     assert district_of(None) is None
+    assert full_district("中山路一段1號") is None
+    assert full_district("116臺北市文山區新光路二段30號") == "臺北市文山區"
 
 
 def test_close_points_share_one_area():
@@ -42,6 +46,54 @@ def test_at_most_six_areas_then_join_the_nearest():
     areas = group_points(pts)
     assert len(areas) == 6
     assert areas[-1].keys == ["5", "6", "7"]
+    assert areas[-1].far == ["6", "7"]
+
+
+def test_endpoint_district_names_its_area_and_city_only_does_not_outvote():
+    areas = group_points(
+        [
+            AreaPoint("start", *TAIPEI_MAIN, "臺北市中正區", anchor=True),
+            AreaPoint("a", *DAAN, None, "臺北市"),
+            AreaPoint("b", *DAAN, None, "臺北市"),
+            AreaPoint("c", *DAAN, "臺北市大安區"),
+        ]
+    )
+    assert areas[0].label == "臺北市中正區"
+    other = group_points(
+        [
+            AreaPoint("a", *DAAN, None, "臺北市"),
+            AreaPoint("b", *DAAN, None, "臺北市"),
+            AreaPoint("c", *DAAN, "臺北市大安區"),
+        ]
+    )
+    assert other[0].label == "臺北市大安區"
+    assert group_points([AreaPoint("a", *DAAN, None, "臺北市")])[0].label == "臺北市"
+    full = group_points(
+        [AreaPoint("end", *TAIPEI_MAIN, anchor=True), AreaPoint("x", *YILAN, "宜蘭縣礁溪鄉")], max_areas=1
+    )
+    assert full[0].far == ["x"] and full[0].label is None
+
+
+def test_end_keeps_its_own_area_on_long_trips():
+    from app.services.planning import _area_points
+
+    start = SimpleNamespace(lat=25.0336, lon=121.5648, place_address="臺北市信義區信義路五段7號")
+    end = SimpleNamespace(lat=24.1529, lon=120.6798, place_address="臺中市北區雙十路二段30號")
+    pool = [SimpleNamespace(ref=f"p{i}", lat=25.0 - i * 0.12, lon=121.4, address=None, city="桃園市") for i in range(8)]
+    areas = group_points(_area_points(start, end, pool))
+    assert len(areas) == 6
+    assert areas[0].keys[0] == "start" and areas[0].label == "臺北市信義區"
+    assert areas[1].keys[0] == "end" and areas[1].label == "臺中市北區"
+    assert "end" not in areas[-1].keys
+
+
+def test_split_districts_keeps_nearby_districts_apart():
+    pts = [AreaPoint("start", *TAIPEI_MAIN, "臺北市中正區", anchor=True), AreaPoint("a", *DAAN, "臺北市大安區")]
+    assert len(group_points(pts)) == 1
+    split = group_points(pts, split_districts=True)
+    assert [a.label for a in split] == ["臺北市中正區", "臺北市大安區"]
+    unknown = group_points([pts[0], AreaPoint("b", *DAAN, None, "臺北市")], split_districts=True)
+    assert len(unknown) == 1
 
 
 def _day(d: str, nxt: str, day_pct: int, night_pct: int) -> dict:
@@ -117,8 +169,9 @@ def test_rain_filter_judges_each_point_by_its_own_area():
 
     w, _ = _run({TAIPEI_MAIN[0]: 10, YILAN[0]: 80}, rain=True)
     assert w.triggered_for("yilan") and not w.triggered_for("daan") and not w.triggered_for("start")
-    assert _weather_out(w)["status"] == "triggered"
-    assert _weather_out(w, [0])["status"] == "not_triggered"
+    out = _weather_out(w)
+    assert out["status"] == "triggered"
+    assert [a["status"] for a in out["areas"]] == ["not_triggered", "triggered"]
 
 
 def test_failed_area_is_dropped_without_rain_filter_but_unverified_with_it():
