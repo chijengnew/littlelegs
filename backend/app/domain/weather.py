@@ -51,10 +51,6 @@ class WeatherJudgement:
     note: str | None = None
     day: DayInfo | None = None
 
-    @property
-    def indoor_only(self) -> bool:
-        return self.status == "triggered"
-
 
 def request_params(trip_date: date, today: date) -> dict | None:
     """回傳 Weather daily forecast 請求參數；超出涵蓋（今天起第 10 天以後或過去）回 None，不呼叫。

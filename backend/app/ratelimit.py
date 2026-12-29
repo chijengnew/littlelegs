@@ -182,7 +182,6 @@ class Limiter:
         google_requests: int = 0,
         autocomplete: int = 0,
         matrix_elements: int = 0,
-        photos: int = 0,
         autocomplete_session: str | None = None,
         sku: str | None = None,
         sku_units: int = 1,
@@ -195,8 +194,6 @@ class Limiter:
             cs.append(Counter("g:autocomplete", "day", self.lim.daily_autocomplete, autocomplete))
         if matrix_elements:
             cs.append(Counter("g:matrix_elements", "day", self.lim.daily_matrix_elements, matrix_elements))
-        if photos:
-            cs.append(Counter("g:photos", "day", self.lim.daily_photos, photos))
         if autocomplete_session:
             cs.append(Counter(f"as:{autocomplete_session}", "session", self.lim.autocomplete_per_session, 1))
         if sku is not None and sku != SKU_FREE:

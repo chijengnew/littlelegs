@@ -10,9 +10,6 @@
   --orange-500: #f47749;
   --orange-700: #a83b1c;
   --orange-50: #fef0ea;
-  --brand-terracotta: #d98975;
-  --brand-black: #000000;
-  --brand-white: #ffffff;
   --blue-500: #456cd4;
   --blue-50: #eef2fc;
   --sun-400: #f1cb69;
@@ -61,7 +58,6 @@
   --fs-sm: 0.875rem;
   --fs-md: 1rem;
   --fs-lg: 1.125rem;
-  --fs-xl: 1.25rem;
   --fs-2xl: 1.5rem;
   --fs-display: 2.5rem;
   --lh-display: 1.2;
@@ -86,8 +82,6 @@
   --space-10: 40px;
   --space-12: 48px;
   --space-16: 64px;
-  --space-20: 80px;
-  --space-24: 96px;
   --gutter: 16px;
 
   --radius-sm: 8px;
@@ -112,14 +106,11 @@
   --header-h: 64px;
 
   --dur-fast: 160ms;
-  --dur-base: 200ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --z-sticky: 10;
   --z-header: 30;
   --z-menu: 40;
-  --z-overlay: 60;
-  --z-dialog: 70;
   --z-toast: 80;
 
   --scrim: rgba(18, 19, 20, 0.5);

@@ -49,7 +49,6 @@ class Limits:
     daily_google_requests: int = 600
     daily_autocomplete: int = 100
     daily_matrix_elements: int = 1000
-    daily_photos: int = 100
     monthly_place_details_essentials: int = 3000
     monthly_place_details_enterprise: int = 500
     monthly_autocomplete: int = 1000
@@ -99,7 +98,6 @@ def get_settings() -> Settings:
         daily_google_requests=_int("LIMIT_DAILY_GOOGLE_REQUESTS", 600),
         daily_autocomplete=_int("LIMIT_DAILY_AUTOCOMPLETE", 100),
         daily_matrix_elements=_int("LIMIT_DAILY_MATRIX_ELEMENTS", 1000),
-        daily_photos=_int("LIMIT_DAILY_PHOTOS", 100),
         monthly_place_details_essentials=_int("LIMIT_MONTHLY_PLACE_DETAILS_ESSENTIALS", 3000),
         monthly_place_details_enterprise=_int("LIMIT_MONTHLY_PLACE_DETAILS_ENTERPRISE", 500),
         monthly_autocomplete=_int("LIMIT_MONTHLY_AUTOCOMPLETE", 1000),

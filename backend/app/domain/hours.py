@@ -26,7 +26,6 @@ def _g_weekday(d: date) -> int:
 class OpeningInfo:
     status: str
     intervals: list[tuple[datetime, datetime]] = field(default_factory=list)
-    business_status: str | None = None
     notes: list[str] = field(default_factory=list)
 
     @property
@@ -123,9 +122,9 @@ def opening_for_date(place: dict | None, target: date, today: date) -> OpeningIn
         return OpeningInfo("unknown", notes=["營業資訊取得失敗"])
     bs = place.get("businessStatus")
     if bs == "CLOSED_PERMANENTLY":
-        return OpeningInfo("closed_permanently", business_status=bs)
+        return OpeningInfo("closed_permanently")
     if bs == "CLOSED_TEMPORARILY":
-        return OpeningInfo("closed_temporarily", business_status=bs, notes=["暫停營業，無目標日恢復證據"])
+        return OpeningInfo("closed_temporarily", notes=["暫停營業，無目標日恢復證據"])
     notes = [] if bs == "OPERATIONAL" else ["營業狀態未提供"]
     offset = (target - today).days
     cur = place.get("currentOpeningHours")
@@ -134,12 +133,12 @@ def opening_for_date(place: dict | None, target: date, today: date) -> OpeningIn
         if isinstance(periods, list):
             iv = _intervals_from_current(periods, target)
             if iv is not None:
-                return OpeningInfo("known", _merge(iv), bs, notes)
+                return OpeningInfo("known", _merge(iv), notes)
         notes.append("currentOpeningHours 結構無法解析")
     reg = place.get("regularOpeningHours")
     if isinstance(reg, dict) and isinstance(reg.get("periods"), list):
         iv = _intervals_from_regular(reg["periods"], target)
         if iv is not None:
             why = "超出特殊營業時間範圍（今天起 7 天內）" if offset > CURRENT_HOURS_MAX_OFFSET else "缺特殊營業時間"
-            return OpeningInfo("provisional", _merge(iv), bs, notes + [f"{why}，以一般營業時間暫定"])
-    return OpeningInfo("unknown", [], bs, notes + ["無營業時間資料"])
+            return OpeningInfo("provisional", _merge(iv), notes + [f"{why}，以一般營業時間暫定"])
+    return OpeningInfo("unknown", [], notes + ["無營業時間資料"])

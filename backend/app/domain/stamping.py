@@ -21,7 +21,6 @@ from app.geo import haversine_m
 
 FINGERPRINT_VERSION = 1
 Method = Literal["location", "manual"]
-Outcome = Literal["created", "upgraded", "existing"]
 
 
 class LocationIn(StrictModel):

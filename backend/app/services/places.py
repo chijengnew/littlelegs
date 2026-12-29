@@ -43,8 +43,6 @@ class PlaceData:
     indoor: str | None
     indoor_confirmation: str
     source_stay_minutes: int | None
-    service_status: int | None
-    public_access: bool | None
     removed: bool
     license_verified: bool
     types: dict[str, str] = field(default_factory=dict)
@@ -59,19 +57,6 @@ class PlaceData:
     @property
     def navigation_place_id(self) -> str | None:
         return reliable_place_id(self.google_place_id, self.place_id_status)
-
-    @property
-    def candidate_eligible(self) -> bool:
-        """可追溯、已有可用 Place ID、獨立來源座標、授權已核對、未下架、非停業／暫停、對外開放。"""
-        return (
-            self.kind == "attraction"
-            and not self.removed
-            and self.google_place_id is not None
-            and self.place_id_status == "accepted"
-            and self.license_verified
-            and self.service_status not in (0, 3)
-            and self.public_access is not False
-        )
 
 
 def _eligible_clause():
@@ -143,8 +128,6 @@ def _row_to_data(r, license_verified: bool) -> PlaceData:
         r.indoor,
         r.indoor_confirmation,
         r.source_stay_minutes,
-        r.service_status,
-        r.public_access,
         r.removed_at is not None,
         license_verified,
     )
