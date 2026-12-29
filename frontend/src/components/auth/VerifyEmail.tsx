@@ -113,10 +113,13 @@ export default function VerifyEmail() {
   }
 
   let body: ReactNode;
+  let wrap = s.wrapStatus;
   if (!auth.configured) body = <p className={ui.bannerWarn} role="status">{t("auth.disabledFeature")}</p>;
   else if (leaving) body = <p className={ui.bannerOk} role="status">{t("auth.cancelled")}</p>;
-  else if (!auth.booted || auth.pending) body = <SkeletonCard lines={2} />;
-  else if (!auth.user) {
+  else if (!auth.booted || auth.pending) {
+    wrap = s.wrapVerify;
+    body = <SkeletonCard lines={2} />;
+  } else if (!auth.user) {
     body = (
       <p className={s.lead}>
         {t("auth.needLogin")} <Link href={withNext("/login", next)}>{t("auth.toLogin")}</Link>
@@ -137,24 +140,17 @@ export default function VerifyEmail() {
       </div>
     );
   } else {
+    wrap = s.wrapVerify;
     body = (
       <>
         <p className={s.lead}>{t("auth.verifySent", { email: auth.user.email ?? "" })}</p>
         <p className={ui.hint} style={{ margin: 0 }}>{t("auth.pendingRule")}</p>
         {notice && <p className={notice.ok ? ui.bannerOk : ui.bannerWarn} role="status">{notice.text}</p>}
-        <div className={s.actions}>
-          <button type="button" className={ui.primary} onClick={check} disabled={busy} aria-busy={busy}>
-            {t("auth.checkVerified")}
-          </button>
-          <button type="button" className={ui.soft} onClick={resend} disabled={busy || cooldown > 0}>
-            {cooldown > 0 ? t("auth.resendIn", { s: cooldown }) : t("auth.resend")}
-          </button>
-        </div>
         {confirming ? (
           <div className={ui.bannerWarn} role="alertdialog" aria-labelledby="cancel-registration">
             <div>
               <p id="cancel-registration" style={{ margin: 0 }}>{t("auth.cancelConfirm")}</p>
-              <div className={s.actions}>
+              <div className={s.confirmActions}>
                 <button type="button" className={ui.danger} onClick={cancelRegistration} disabled={busy} aria-busy={busy}>
                   {busy ? t("auth.cancelling") : t("auth.cancelConfirmYes")}
                 </button>
@@ -165,7 +161,13 @@ export default function VerifyEmail() {
             </div>
           </div>
         ) : (
-          <div className={s.actions} style={{ marginTop: 4 }}>
+          <div className={s.verifyActions}>
+            <button type="button" className={ui.primary} onClick={check} disabled={busy} aria-busy={busy}>
+              {t("auth.checkVerified")}
+            </button>
+            <button type="button" className={ui.secondary} onClick={resend} disabled={busy || cooldown > 0}>
+              {cooldown > 0 ? t("auth.resendIn", { s: cooldown }) : t("auth.resend")}
+            </button>
             <button type="button" className={ui.secondary} onClick={() => { setNotice(null); setConfirming(true); }} disabled={busy}>
               {t("auth.cancelRegistration")}
             </button>
@@ -177,7 +179,7 @@ export default function VerifyEmail() {
   }
 
   return (
-    <div className={s.wrapStatus}>
+    <div className={wrap}>
       <section className={ui.card}>
         <span className={s.stateIcon} aria-hidden="true"><MailIcon size={28} /></span>
         <h1 className={s.title}>{t("auth.verifyTitle")}</h1>

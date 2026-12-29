@@ -10,7 +10,6 @@ import GoogleButton from "./GoogleButton";
 import SignOutButton from "./SignOutButton";
 import { useAuthPage } from "./useAuthPage";
 import PasswordInput from "./PasswordInput";
-import { legalLinks } from "./legalLinks";
 import ui from "../ui.module.css";
 import s from "./auth.module.css";
 
@@ -97,9 +96,6 @@ export default function LoginForm() {
         )}
         <div className={s.google}>
           <GoogleButton disabled={waiting} onBusy={setGoogleBusy} />
-          <p className={s.terms}>
-            {t.rich("auth.loginTerms", legalLinks)}
-          </p>
         </div>
         <p className={s.or}>{t("auth.or")}</p>
         <form onSubmit={submit} className={s.form} noValidate>

@@ -13,7 +13,7 @@ import {
   type PackingState,
 } from "@/lib/packingStorage";
 import { useAuth } from "./AuthProvider";
-import { ArrowDownIcon, CloseIcon } from "./icons";
+import { ArrowDownIcon, ChunkyCloseIcon } from "./icons";
 import ui from "./ui.module.css";
 import s from "./PackingList.module.css";
 
@@ -89,8 +89,8 @@ export default function PackingList({ listId, ages, hasNap, primaryTypes, classN
         <input type="checkbox" checked={current.checked.includes(id)} onChange={() => toggle(id)} />
         <span>{label}</span>
       </label>
-      <button type="button" className={`${ui.iconQuiet} ${s.remove}`} onClick={onRemove} aria-label={t("remove", { name: label })}>
-        <CloseIcon size={16} />
+      <button type="button" className={ui.removeBtn} onClick={onRemove} aria-label={t("remove", { name: label })}>
+        <ChunkyCloseIcon size={22} />
       </button>
     </li>
   );
@@ -156,7 +156,7 @@ export default function PackingList({ listId, ages, hasNap, primaryTypes, classN
             placeholder={t("customPlaceholder")}
             onChange={(e) => setDraft(e.target.value)}
           />
-          <button type="submit" className={ui.soft} disabled={!draft.trim() || current.custom.length >= MAX_CUSTOM_ITEMS}>
+          <button type="submit" className={`${ui.soft} ${s.add}`} disabled={!draft.trim() || current.custom.length >= MAX_CUSTOM_ITEMS}>
             {t("add")}
           </button>
         </form>

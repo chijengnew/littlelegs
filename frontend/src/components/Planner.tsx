@@ -171,6 +171,7 @@ export default function Planner() {
         const pageItems = all.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
         const goPage = (n: number) => {
           setPageState({ key: cands?.query_id ?? null, n });
+          listRef.current?.focus({ preventScroll: true });
           listRef.current?.scrollIntoView({ block: "start" });
         };
         const routeWeather = routeAreas(cands, selection, spotAreas);
@@ -251,7 +252,7 @@ export default function Planner() {
             </div>
 
             <div className={s.candMain}>
-              <section className={s.candList} ref={listRef} aria-label={t("candidates.listLabel")}>
+              <section className={s.candList} ref={listRef} tabIndex={-1} aria-label={t("candidates.listLabel")}>
                 {!cands ? (
                   <SkeletonList count={4} />
                 ) : (

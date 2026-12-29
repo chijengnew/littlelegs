@@ -31,15 +31,14 @@ export default async function TermsPage() {
           <li>行程依政府開放資料、Google 的地點、路線與天氣資訊，以及本站估計值計算，僅供{keep("規劃參考。")}</li>
           <li>車程是不含即時路況的開車估計時間；停留時間和適合年齡是{keep("本站估計。")}</li>
           <li>出遊日期在 {keep("7 天以後")}，特殊營業時間（例如臨時休館）{keep("無法確認。")}</li>
-          <li>停車、餐飲、步行路線和現場狀況，請出發前自行確認，並以{keep("現場公告為準。")}</li>
+          <li>停車、餐飲、步行路線和現場狀況，請出發前自行確認，並以現場{keep("公告為準。")}</li>
           <li>
-            導航連結開啟的實際路線和時間可能與本站估算不同。開車時請{keep("專心駕駛，")}
-            {keep("不要操作手機。")}
+            導航連結開啟的實際路線和時間可能與本站估算不同。開車時請專心駕駛，不要{keep("操作手機。")}
           </li>
         </ul>
         <h2>資料來源</h2>
         <p>
-          景點資料的來源與授權由 {keep("Government Open Data")} 提供。地點建議、地圖與導航由 Google 提供，依{" "}
+          景點資料取自政府開放資料，並依其授權條款使用。地點建議、地圖與導航由 Google 提供，依{" "}
           {keep("Google Maps Platform")} 的條款顯示。如發現資料有誤，歡迎透過{keep("「意見回饋」")}
           {keep("告訴我們。")}
         </p>
@@ -47,8 +46,7 @@ export default async function TermsPage() {
         <p>
           本服務使用 Google 的地點建議、地圖、路線與天氣功能。使用這些功能時，也請遵守{" "}
           <External href="https://maps.google.com/help/terms_maps/">
-            {keep("Google 地圖／")}
-            {keep("Google 地球附加服務條款")}
+            {keep("Google 地圖")}／{keep("Google 地球")}附加服務條款
           </External>
           ，Google 會依 <External href="https://policies.google.com/privacy">{keep("Google 隱私權政策")}</External>
           {keep("處理相關資料。")}
@@ -61,7 +59,7 @@ export default async function TermsPage() {
         <h2>請不要這樣使用</h2>
         <ul>
           <li>用程式自動或大量查詢，或試圖規避{keep("用量限制。")}</li>
-          <li>干擾、攻擊或破壞{keep("本服務的運作。")}</li>
+          <li>干擾、攻擊或破壞本服務{keep("的運作。")}</li>
           <li>複製、轉售或大量擷取本服務顯示的 {keep("Google 內容。")}</li>
         </ul>
         <h2>服務變更</h2>
@@ -70,8 +68,7 @@ export default async function TermsPage() {
         </p>
         <h2>責任範圍</h2>
         <p>
-          我們會盡力維持資料正確和服務穩定，但無法保證所有資料即時、完整。在法律允許的範圍內，因資料不準確或現場狀況改變造成的損失，由{keep("使用者")}
-          {keep("自行判斷與承擔。")}
+          我們會盡力維持資料正確和服務穩定，但無法保證所有資料即時、完整。請使用者自行判斷；在法律允許的範圍內，因資料不準確或現場狀況改變造成的損失，由使用者自行{keep("承擔。")}
         </p>
         <h2>聯絡我們</h2>
         <p>

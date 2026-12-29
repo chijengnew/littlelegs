@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { Candidate, Schemas } from "@/lib/api/client";
@@ -31,17 +30,12 @@ export default function CandidateList({
   const full = selected.length >= MAX_PICKS;
   return (
     <>
-      {(shared.length > 0 || pager) && (
-        <div className={s.toolbar}>
-          {shared.length > 0 && (
-            <ul className={s.shared} aria-label={t("candidates.sharedNotes")}>
-              {shared.map((w) => (
-                <li key={w.code}>{w.message}</li>
-              ))}
-            </ul>
-          )}
-          {pager && <PageNav {...pager} />}
-        </div>
+      {shared.length > 0 && (
+        <ul className={s.shared} aria-label={t("candidates.sharedNotes")}>
+          {shared.map((w) => (
+            <li key={w.code}>{w.message}</li>
+          ))}
+        </ul>
       )}
       <ul className={s.list}>
         {items.map((c) => {
@@ -129,6 +123,7 @@ export default function CandidateList({
           );
         })}
       </ul>
+      {pager && <PageNav {...pager} />}
     </>
   );
 }
@@ -141,32 +136,23 @@ function distanceText(t: ReturnType<typeof useTranslations>, c: Candidate): stri
 
 function PageNav({ page, total, onChange }: Pager) {
   const t = useTranslations("candidates");
-  const prev = useRef<HTMLButtonElement>(null);
-  const next = useRef<HTMLButtonElement>(null);
-  const go = (to: number) => {
-    onChange(to);
-    const keep = to === 0 ? next : to === total - 1 ? prev : null;
-    if (keep) requestAnimationFrame(() => keep.current?.focus());
-  };
   return (
     <nav className={s.pager} aria-label={t("pagerLabel")}>
       <p className="visually-hidden" role="status">
         {t("pageStatus", { n: page + 1, total })}
       </p>
-      <div className={s.pageBtns}>
-        {page > 0 && (
-          <button type="button" ref={prev} className={`${ui.secondary} ${s.pageBtn}`} onClick={() => go(page - 1)}>
-            <ArrowLeftIcon className={ui.arrowStart} />
-            {t("prevPage")}
-          </button>
-        )}
-        {page < total - 1 && (
-          <button type="button" ref={next} className={`${ui.secondary} ${s.pageBtn}`} onClick={() => go(page + 1)}>
-            {t("nextPage")}
-            <ArrowRightIcon className={ui.arrowEnd} />
-          </button>
-        )}
-      </div>
+      {page > 0 && (
+        <button type="button" className={`${ui.secondary} ${s.pageBtn}`} onClick={() => onChange(page - 1)}>
+          <ArrowLeftIcon className={ui.arrowStart} />
+          {t("prevPage")}
+        </button>
+      )}
+      {page < total - 1 && (
+        <button type="button" className={`${ui.secondary} ${s.pageBtn} ${s.pageNext}`} onClick={() => onChange(page + 1)}>
+          {t("nextPage")}
+          <ArrowRightIcon className={ui.arrowEnd} />
+        </button>
+      )}
     </nav>
   );
 }

@@ -33,7 +33,7 @@ describe("年齡", () => {
     expect(all.filter((x) => x === "carSeat")).toHaveLength(1);
   });
 
-  test("替換衣物：一位孩子依年齡給套數，多位孩子依人數準備", () => {
+  test("替換衣物：一位孩子依年齡給套數，多位孩子不標套數", () => {
     expect(labels({ ages: [1] })).toContain("spareClothesInfant");
     expect(labels({ ages: [4] })).toContain("spareClothesChild");
     expect(labels({ ages: [1, 1] })).toContain("spareClothesMulti");
@@ -42,7 +42,7 @@ describe("年齡", () => {
 });
 
 describe("行程條件", () => {
-  test("基本用品一定有；常備藥與雨具不暗示每次都必須", () => {
+  test("基本用品一定有，包含常備藥與雨衣或雨傘", () => {
     const basic = build({})[0];
     expect(basic.group).toBe("basic");
     expect(basic.items.map((x) => x.id)).toEqual(expect.arrayContaining(["medicine", "rainGearOptional"]));
@@ -53,7 +53,7 @@ describe("行程條件", () => {
     expect(groups({ hasNap: false })).not.toContain("nap");
   });
 
-  test("只有勾選預計會下雨才顯示雨天用品，並取代選用的雨具", () => {
+  test("只有勾選預計會下雨才顯示雨天用品，並取代基本用品的雨衣或雨傘", () => {
     expect(groups({})).not.toContain("rain");
     expect(groups({ expectRain: true })).toContain("rain");
     expect(ids({ expectRain: true })).not.toContain("rainGearOptional");

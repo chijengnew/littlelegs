@@ -24,6 +24,25 @@
   max-width: var(--content-state);
 }
 
+.wrapVerify {
+  composes: wrap;
+  max-width: calc(var(--content-form) + 2 * var(--gutter));
+}
+
+.verifyActions {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.verifyActions > p {
+  grid-column: 1 / -1;
+}
+@media (min-width: 768px) {
+  .verifyActions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .stateIcon {
   display: grid;
   place-items: center;
@@ -163,7 +182,19 @@
 
 @media (min-width: 1024px) {
   .shell {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
     gap: var(--space-12);
+  }
+  .panel {
+    max-width: 480px;
+  }
+  .panel .wrap > section {
+    padding: var(--space-8);
+  }
+  .brandArt {
+    flex: 1 1 0;
+    min-height: 0;
+    aspect-ratio: auto;
   }
 }
 
@@ -200,16 +231,7 @@
 }
 
 .google {
-  display: grid;
-  gap: var(--space-3);
   margin-top: var(--space-6);
-}
-
-.terms {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-help);
 }
 
 .forgot {
@@ -224,6 +246,10 @@
   min-height: var(--control-h-compact);
 }
 
+.registerSubmit {
+  margin-top: var(--space-8);
+}
+
 .switch {
   margin: var(--space-6) 0 0;
   font-size: var(--fs-sm);
@@ -235,6 +261,11 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-top: var(--space-3);
+}
+
+.confirmActions {
+  composes: actions;
+  justify-content: flex-end;
 }
 
 .password {
@@ -426,7 +457,3 @@
   font-weight: 600;
 }
 
-
-.nowrap {
-  white-space: nowrap;
-}

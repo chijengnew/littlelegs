@@ -168,12 +168,12 @@ test("訪客：準備清單依條件產生，勾選留在這次流程、不寫�
   await packing.click();
 
   await expect(page.getByRole("checkbox", { name: "點心" })).toBeVisible();
-  await expect(page.getByRole("checkbox", { name: "尿布（依需要）" })).toHaveCount(0);
-  await expect(page.getByRole("checkbox", { name: "雨衣或雨傘（選用）" })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "尿布" })).toHaveCount(0);
+  await expect(page.getByRole("checkbox", { name: "雨衣或雨傘" })).toBeVisible();
   await expect(page.getByRole("checkbox", { name: "備用鞋襪" })).toHaveCount(0);
   await page.getByRole("checkbox", { name: "預計會下雨，顯示雨天用品" }).check();
   await expect(page.getByRole("checkbox", { name: "備用鞋襪" })).toBeVisible();
-  await expect(page.getByRole("checkbox", { name: "雨衣或雨傘（選用）" })).toHaveCount(0);
+  await expect(page.getByRole("checkbox", { name: "雨衣或雨傘" })).toHaveCount(0);
 
   await page.getByRole("checkbox", { name: "點心" }).check();
   await page.getByRole("button", { name: "移除小玩具" }).click();

@@ -9,7 +9,6 @@ import { getFirebaseAuth } from "@/lib/firebaseClient";
 import GoogleButton from "./GoogleButton";
 import { continueUrl, useAuthPage } from "./useAuthPage";
 import PasswordInput from "./PasswordInput";
-import { legalLinks } from "./legalLinks";
 import ui from "../ui.module.css";
 import s from "./auth.module.css";
 
@@ -93,9 +92,6 @@ export default function RegisterForm() {
     <div className={s.wrap}>
       <section className={ui.card}>
         <h1 className={s.title}>{t("auth.registerTitle")}</h1>
-        <p className={s.lead}>
-          {t.rich("auth.registerTerms", legalLinks)}
-        </p>
         {inUse && (
           <div className={ui.bannerInfo} role="alert" style={{ marginTop: 16 }}>
             <div>
@@ -126,8 +122,7 @@ export default function RegisterForm() {
             {fieldErrors.password && <p id="reg-password-error" className={ui.error}>{fieldErrors.password}</p>}
           </div>
           {error && <p className={ui.error} role="alert">{error}</p>}
-          <p className={ui.hint} style={{ margin: 0 }}>{t("auth.registerDescription")}</p>
-          <button className={`${ui.primary} ${ui.block}`} type="submit" disabled={waiting} aria-busy={busy}>
+          <button className={`${ui.primary} ${ui.block} ${s.registerSubmit}`} type="submit" disabled={waiting} aria-busy={busy}>
             {busy ? t("auth.submitting") : t("auth.registerSubmit")}
           </button>
         </form>

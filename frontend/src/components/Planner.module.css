@@ -230,9 +230,10 @@
 .candMap,
 .candList {
   min-width: 0;
-}
-.candList {
   scroll-margin-top: calc(var(--header-h) + var(--space-4));
+}
+.candList:focus {
+  outline: none;
 }
 
 .candBar {

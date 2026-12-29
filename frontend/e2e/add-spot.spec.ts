@@ -49,20 +49,24 @@ test("候選分頁：每頁 10 個，第一頁只有下一頁、中間兩個都�
   const pager = page.getByRole("navigation", { name: "候選景點分頁" });
   await expect(pager.getByRole("status")).toHaveText("第 1 頁，共 3 頁");
   await expect(pager.getByRole("button", { name: "上一頁" })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "分頁景點10", exact: true })).toBeVisible();
+  const lastCard = page.getByRole("heading", { name: "分頁景點10", exact: true });
+  await expect(lastCard).toBeVisible();
+  expect((await pager.boundingBox())!.y).toBeGreaterThan((await lastCard.boundingBox())!.y);
   await expect(page.getByRole("heading", { name: "分頁景點11", exact: true })).toHaveCount(0);
   await page.getByRole("checkbox", { name: "選擇分頁景點1", exact: true }).check();
 
   await pager.getByRole("button", { name: "下一頁" }).click();
   await expect(pager.getByRole("status")).toHaveText("第 2 頁，共 3 頁");
   await expect(pager.getByRole("button", { name: "上一頁" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "分頁景點11", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "分頁景點11", exact: true })).toBeInViewport();
   await expect(page.getByText("已選 1／5")).toBeVisible();
 
   await pager.getByRole("button", { name: "下一頁" }).click();
   await expect(pager.getByRole("status")).toHaveText("第 3 頁，共 3 頁");
   await expect(pager.getByRole("button", { name: "下一頁" })).toHaveCount(0);
-  await expect(pager.getByRole("button", { name: "上一頁" })).toBeFocused();
+  await expect(pager.getByRole("button", { name: "上一頁" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "候選景點清單" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "分頁景點21", exact: true })).toBeInViewport();
   await expect(page.getByRole("heading", { name: "分頁景點23", exact: true })).toBeVisible();
 });
 

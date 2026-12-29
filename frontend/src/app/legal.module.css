@@ -42,12 +42,13 @@
 }
 .wrap p,
 .wrap li {
-  text-wrap: pretty;
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-break: strict;
+  text-wrap: wrap;
 }
 .wrap h1,
-.wrap h2,
-.wrap p,
-.wrap li {
+.wrap h2 {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
