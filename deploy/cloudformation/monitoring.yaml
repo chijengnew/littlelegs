@@ -1,0 +1,182 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Littlelegs monitoring - alert topic, log groups (14 days), metric filter, alarms and EC2 role permissions.
+
+Parameters:
+  AlertEmail:
+    Type: String
+    AllowedPattern: "[^@\\s]+@[^@\\s]+\\.[^@\\s]+"
+  InstanceId:
+    Type: AWS::EC2::Instance::Id
+  DbInstanceId:
+    Type: String
+    Default: littlelegs-db
+  RoleName:
+    Type: String
+    Default: littlelegs-ec2-role
+
+Resources:
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: littlelegs-alerts
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail
+      Tags:
+        - { Key: Project, Value: littlelegs }
+
+  ApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /littlelegs/api
+      RetentionInDays: 14
+      Tags:
+        - { Key: Project, Value: littlelegs }
+
+  JobLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /littlelegs/jobs
+      RetentionInDays: 14
+      Tags:
+        - { Key: Project, Value: littlelegs }
+
+  MonitoringPolicy:
+    Type: AWS::IAM::RolePolicy
+    Properties:
+      RoleName: !Ref RoleName
+      PolicyName: littlelegs-monitoring
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: SendAlerts
+            Effect: Allow
+            Action: sns:Publish
+            Resource: !Ref AlertTopic
+          - Sid: WriteLogs
+            Effect: Allow
+            Action:
+              - logs:CreateLogStream
+              - logs:DescribeLogStreams
+              - logs:PutLogEvents
+            Resource:
+              - !GetAtt ApiLogs.Arn
+              - !GetAtt JobLogs.Arn
+          - Sid: PutHostMetrics
+            Effect: Allow
+            Action: cloudwatch:PutMetricData
+            Resource: "*"
+            Condition:
+              StringEquals:
+                cloudwatch:namespace: Littlelegs
+
+  ApiErrorFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref ApiLogs
+      FilterPattern: '?ERROR ?CRITICAL ?"Internal Server Error"'
+      MetricTransformations:
+        - MetricNamespace: Littlelegs
+          MetricName: ApiErrors
+          MetricValue: "1"
+
+  ApiErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: littlelegs-api-errors
+      AlarmDescription: At least 3 API error log lines within 5 minutes.
+      Namespace: Littlelegs
+      MetricName: ApiErrors
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 3
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+
+  InstanceStatusAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: littlelegs-ec2-status
+      AlarmDescription: EC2 status check failed for 10 minutes.
+      Namespace: AWS/EC2
+      MetricName: StatusCheckFailed
+      Dimensions:
+        - { Name: InstanceId, Value: !Ref InstanceId }
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+  MemoryAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: littlelegs-ec2-memory
+      AlarmDescription: Memory above 90 percent, or the CloudWatch agent stopped reporting, for 15 minutes.
+      Namespace: Littlelegs
+      MetricName: mem_used_percent
+      Dimensions:
+        - { Name: InstanceId, Value: !Ref InstanceId }
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 3
+      Threshold: 90
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref AlertTopic]
+
+  DiskAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: littlelegs-ec2-disk
+      AlarmDescription: Root disk above 85 percent.
+      Namespace: Littlelegs
+      MetricName: disk_used_percent
+      Dimensions:
+        - { Name: InstanceId, Value: !Ref InstanceId }
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 85
+      ComparisonOperator: GreaterThanThreshold
+      AlarmActions: [!Ref AlertTopic]
+
+  DbStorageAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: littlelegs-rds-storage
+      AlarmDescription: RDS free storage below 2 GiB.
+      Namespace: AWS/RDS
+      MetricName: FreeStorageSpace
+      Dimensions:
+        - { Name: DBInstanceIdentifier, Value: !Ref DbInstanceId }
+      Statistic: Minimum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 2147483648
+      ComparisonOperator: LessThanThreshold
+      AlarmActions: [!Ref AlertTopic]
+
+  DbCpuAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: littlelegs-rds-cpu
+      AlarmDescription: RDS CPU above 80 percent for 15 minutes.
+      Namespace: AWS/RDS
+      MetricName: CPUUtilization
+      Dimensions:
+        - { Name: DBInstanceIdentifier, Value: !Ref DbInstanceId }
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 3
+      Threshold: 80
+      ComparisonOperator: GreaterThanThreshold
+      AlarmActions: [!Ref AlertTopic]
+
+Outputs:
+  AlertTopicArn:
+    Value: !Ref AlertTopic

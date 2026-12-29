@@ -1,7 +1,7 @@
 """Google Maps Platform 伺服器端呼叫（Places API (New)、Routes Compute Route Matrix、Weather）。
 
 - 伺服器金鑰只在後端；每個請求明確指定 field mask，不用 *，只取用途所需的最低計費等級欄位。
-- 每個請求標明其 Google 計費項目（SKU），由 Limiter 依每月免費額度准入。
+- 每個請求標明其 Google 計費項目（SKU），由 Limiter 依每月上限准入。
 - 每次實際送出（含重試）前先取得應用層出站額度（Limiter.outbound），准入交易提交後才送出；
   已送出即使失敗也不退款。HTTPX 不使用內建重試，由此統一管理：僅暫時性錯誤重試 1 次，受剩餘期限限制。
 - 每 worker 外部併發上限、每次嘗試總期限 10 秒（另設 connect/read/write/pool timeout）、整體期限由 Deadline 控制。

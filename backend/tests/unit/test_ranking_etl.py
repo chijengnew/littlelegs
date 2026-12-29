@@ -9,10 +9,9 @@ from app.domain.ranking import (
     initial_rank_key,
     persistable_reasons,
     reasons_and_warnings,
-    rerank_key,
 )
 from app.external.google import parse_matrix
-from etl.lodging_facilities import extract, family_label
+from etl.lodging_facilities import extract
 from etl.model import SourceRec
 from etl.resolve import Cluster, address_level, merge, round_stay, tidy_name
 from etl.sources import PARK_NAME, venue_name
@@ -58,7 +57,7 @@ def test_lodging_facility_extraction():
     assert extract(None, "嬰兒床數量有限，需預約", None)["crib"].value == "unknown"
     assert "crib" not in extract(None, "提供嬰兒床圍", None)
     f = extract("無線網路,兒童遊樂設施", "", None)
-    assert f["kids_play_area"].value == "yes" and family_label(f) == ["kids_play_area"]
+    assert f["kids_play_area"].value == "yes" and f["kids_play_area"].confirmation == "confirmed"
 
 
 def test_round_stay_and_venue_name():
@@ -170,12 +169,11 @@ def test_candidate_rank_order_age_facility_type_distance_id():
         "near_tie_low_id",
         "near",
     ]
-    for key in (initial_rank_key, rerank_key):
-        assert [k for k, _ in sorted(evs.items(), key=lambda kv: key(kv[1]))] == expected
+    assert [k for k, _ in sorted(evs.items(), key=lambda kv: initial_rank_key(kv[1]))] == expected
     plain = [
         evaluate(place(n, facs=("nursing_room",), types=("museum",)), d, [4], [], []) for n, d in ((9, 300), (10, 100))
     ]
-    assert [e.distance_m for e in sorted(plain, key=rerank_key)] == [100, 300]
+    assert [e.distance_m for e in sorted(plain, key=initial_rank_key)] == [100, 300]
 
 
 def test_tidy_name_removes_underscores():
@@ -330,14 +328,13 @@ def test_rank_weighs_age_fit_with_distance():
     near_museum = evaluate(_fit_place("museum"), 2000, [4], **plain)
     far_park = evaluate(_fit_place("park_playground"), 25000, [4], **plain)
     close_park = evaluate(_fit_place("park_playground"), 6000, [4], **plain)
-    for key in (initial_rank_key, rerank_key):
-        assert sorted([far_park, near_museum], key=key)[0] is near_museum
-        assert sorted([near_museum, close_park], key=key)[0] is close_park
+    assert sorted([far_park, near_museum], key=initial_rank_key)[0] is near_museum
+    assert sorted([near_museum, close_park], key=initial_rank_key)[0] is close_park
     near_low = evaluate(_fit_place("museum"), 100, [1], **plain)
     far_high = evaluate(_fit_place("parent_child_center"), 20000, [1], **plain)
-    assert sorted([far_high, near_low], key=rerank_key)[0] is near_low
+    assert sorted([far_high, near_low], key=initial_rank_key)[0] is near_low
     wanted = evaluate(_fit_place("museum"), 25000, [1], facility_prefs=[], type_prefs=["museum"])
-    assert sorted([far_high, wanted], key=rerank_key)[0] is wanted
+    assert sorted([far_high, wanted], key=initial_rank_key)[0] is wanted
 
 
 def test_nearby_and_near_end_use_their_own_endpoint_distance():

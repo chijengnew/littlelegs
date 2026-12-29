@@ -60,6 +60,7 @@ WantedBy=timers.target
 # ── littlelegs-maintenance.service ──
 [Unit]
 Description=Littlelegs 清理過期限流計數與操作紀錄
+OnFailure=littlelegs-alert@%n.service
 [Service]
 Type=oneshot
 User=littlelegs
@@ -73,3 +74,46 @@ OnCalendar=hourly
 Persistent=true
 [Install]
 WantedBy=timers.target
+
+# ── littlelegs-health.service ──
+[Unit]
+Description=Littlelegs API 健康檢查（每 5 分鐘）
+OnFailure=littlelegs-alert@%n.service
+[Service]
+Type=oneshot
+User=littlelegs
+ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 10 http://127.0.0.1:8000/healthz
+
+# ── littlelegs-health.timer ──
+[Timer]
+OnCalendar=*:0/5
+[Install]
+WantedBy=timers.target
+
+# ── littlelegs-clock.service ──
+[Unit]
+Description=Littlelegs 主機對時檢查（每 10 分鐘；chrony 的 Leap status 不是 Normal 就告警）
+OnFailure=littlelegs-alert@%n.service
+[Service]
+Type=oneshot
+User=littlelegs
+ExecStart=/bin/sh -c 'chronyc -n tracking | grep -Eq "^Leap status[[:space:]]*: Normal$"'
+
+# ── littlelegs-clock.timer ──
+[Timer]
+OnCalendar=*:0/10
+[Install]
+WantedBy=timers.target
+
+# ── littlelegs-alert@.service ──
+[Unit]
+Description=Littlelegs 失敗通知（%i；同一服務每小時最多一次）
+StartLimitIntervalSec=3600
+StartLimitBurst=1
+[Service]
+Type=oneshot
+User=littlelegs
+WorkingDirectory=/opt/littlelegs/backend
+EnvironmentFile=/etc/littlelegs/api.env
+ExecStart=/opt/littlelegs/venv/bin/python -m scripts.alert %i
+TimeoutStartSec=30

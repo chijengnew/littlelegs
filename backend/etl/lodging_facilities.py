@@ -82,12 +82,3 @@ def extract(service_info: str | None, description: str | None, room_info: str | 
             continue
         result[fac] = attr
     return result
-
-
-def family_label(facilities: dict[str, Attr]) -> list[str]:
-    """回傳已確認的親子設施清單（至少一項才可列「有親子設施資訊」）。"""
-    return [
-        f
-        for f in ("crib", "baby_bathtub", "kids_play_area")
-        if (a := facilities.get(f)) is not None and a.value == "yes" and a.confirmation == "confirmed"
-    ]

@@ -21,6 +21,7 @@ from app import errors
 from app.api.problems import use_problem_media_type
 from app.api.v1 import router as v1_router
 from app.config import Settings, assert_safe_for_environment, get_settings
+from app.error_reporting import init_error_reporting
 from app.logs import quiet_http_client_logs
 from app.state import AppState
 
@@ -28,40 +29,6 @@ log = logging.getLogger("littlelegs")
 
 CORS_HEADERS = ["Authorization", "X-Firebase-AppCheck", "Idempotency-Key", "Content-Type"]
 CORS_METHODS = ["GET", "POST", "DELETE"]
-
-
-def _init_sentry(settings: Settings) -> None:
-    import os
-
-    dsn = os.environ.get("SENTRY_DSN")
-    if not dsn:
-        return
-    import sentry_sdk
-
-    def scrub(event, _hint):
-        req = event.get("request") or {}
-        for k in ("data", "query_string", "cookies"):
-            req.pop(k, None)
-        hdrs = req.get("headers") or {}
-        for h in list(hdrs):
-            if h.lower() in ("authorization", "x-firebase-appcheck", "cookie"):
-                hdrs[h] = "[Filtered]"
-        for ex in (event.get("exception") or {}).get("values", []):
-            for fr in (ex.get("stacktrace") or {}).get("frames", []):
-                fr.pop("vars", None)
-        event.pop("breadcrumbs", None)
-        return event
-
-    sentry_sdk.init(
-        dsn=dsn,
-        environment=settings.env,
-        send_default_pii=False,
-        traces_sample_rate=0.0,
-        profiles_sample_rate=0.0,
-        include_local_variables=False,
-        max_breadcrumbs=0,
-        before_send=scrub,
-    )
 
 
 def default_state_factory(settings: Settings) -> AppState:
@@ -110,7 +77,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         assert_safe_for_environment(settings)
-        _init_sentry(settings)
+        init_error_reporting(settings)
         from app.domain import solver_runner
 
         solver_runner.configure(settings.limits.algorithm_concurrency)

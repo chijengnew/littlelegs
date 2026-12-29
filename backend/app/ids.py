@@ -1,7 +1,6 @@
-"""UUIDv7 產生、驗證與 BINARY(16) 轉換。
+"""UUIDv7 產生與驗證；存入資料庫時的 BINARY(16) 轉換見 app.db.base 的 UUIDBin。
 
 - 只接受小寫、含連字號的 8-4-4-4-12 標準字串；其他表示一律視為非法（422）。
-- 轉二進位採標準位元組順序（uuid.UUID.bytes），不做 UUID_TO_BIN swap_flag 的時間位交換。
 - UUID 內含時間只用於期限檢查，不是身份或授權證明。
 """
 
@@ -67,15 +66,3 @@ def parse_uuid7(value: str) -> uuid.UUID:
 def uuid7_time(u: uuid.UUID) -> datetime:
     ms = u.int >> 80
     return datetime.fromtimestamp(ms / 1000, tz=UTC)
-
-
-def to_bin(u: uuid.UUID) -> bytes:
-    return u.bytes
-
-
-def from_bin(b: bytes) -> uuid.UUID:
-    return uuid.UUID(bytes=bytes(b))
-
-
-def to_str(u: uuid.UUID) -> str:
-    return str(u)

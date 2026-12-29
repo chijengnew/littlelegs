@@ -31,8 +31,6 @@ from app.services.history import _labels, member_endpoint_ids
 from app.services.places import load_places
 from app.services.users import lock_active_user
 
-SAVED_NOTICE = "已保存計畫，未於儲存時重新驗證"
-
 
 @dataclass
 class FavoriteResult:

@@ -103,9 +103,6 @@ class WeatherResult:
     index: dict[str, int] = field(default_factory=dict)
     far: set[str] = field(default_factory=set)
 
-    def area_of(self, key: str) -> int | None:
-        return self.index.get(key)
-
     def exact_area_of(self, key: str) -> int | None:
         """離所在區超過 10 km（區數已滿而併入最近一區）的地點回 None，畫面另查它自己的天氣。"""
         return None if key in self.far else self.index.get(key)

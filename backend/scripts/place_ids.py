@@ -27,7 +27,7 @@
            （data/review/dedup_decisions.csv）；其他列出供人工確認。不呼叫 Google；
            寫入後重跑 etl.pipeline 與 etl.load_db。
 
-每次外部嘗試都先扣應用出站額度：每日 Google 外部請求上限，以及 Text Search Pro 每月免費額度（預設 5,000 次，
+每次外部嘗試都先扣應用出站額度：每日 Google 外部請求上限，以及 Text Search Pro 每月上限（預設 500 次，
 美西時間每月 1 日重置）。任一額度用完即停止，下次（隔天或下個月）從未處理的地點繼續；
 重查與人工審查可能延後配對完成時間。
 
@@ -278,7 +278,7 @@ async def _settle(factory, place_id: uuid.UUID, gpid: str, rule: str, tag: str) 
 
 def _quota_msg(e: QuotaExceeded) -> str:
     if e.window == "billing_month":
-        return f"本月免費額度已用完（{e.key}，上限 {e.limit}；美西時間每月 1 日重置）"
+        return f"本月用量已達上限（{e.key}，上限 {e.limit}；美西時間每月 1 日重置）"
     return f"今日外部請求額度已用完（上限 {e.limit}）"
 
 

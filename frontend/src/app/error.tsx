@@ -1,12 +1,17 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import StatePanel from "@/components/StatePanel";
 import ui from "@/components/ui.module.css";
+import { reportError } from "@/lib/errorReporting";
 
 export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
   const t = useTranslations();
+  useEffect(() => {
+    void reportError(error);
+  }, [error]);
   const digest = error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : null;
   return (
     <StatePanel

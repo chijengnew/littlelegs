@@ -1,6 +1,6 @@
 """SQLAlchemy 2.0 宣告式基底與共用型別。
 
-- 主要實體 UUIDv7 存 BINARY(16)（標準位元組順序）。
+- 主要實體 UUIDv7 存 BINARY(16)（標準位元組順序 uuid.UUID.bytes，不做 UUID_TO_BIN swap_flag 的時間位交換）。
 - 識別碼字串（Firebase UID、Place ID、計數鍵）使用 utf8mb4_0900_bin 精確比較，不做大小寫或尾端空白正規化。
 - 時間點一律 UTC，存 DATETIME(6)（naive，約定為 UTC）；連線 time_zone 設為 +00:00。
 """

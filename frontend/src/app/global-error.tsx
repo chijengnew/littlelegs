@@ -1,13 +1,18 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import messages from "../../messages/zh-TW.json";
 import StatePanel from "@/components/StatePanel";
 import ui from "@/components/ui.module.css";
+import { reportError } from "@/lib/errorReporting";
 import "./globals.css";
 
-export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
+export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   const m = messages.state;
+  useEffect(() => {
+    void reportError(error);
+  }, [error]);
   return (
     <html lang="zh-TW">
       <body>

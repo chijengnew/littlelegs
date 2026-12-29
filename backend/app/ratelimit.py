@@ -8,7 +8,7 @@
 - 每次外部嘗試（含重試）都要先取得額度；已送出的請求不退款。
 - 每日窗口以 Asia/Taipei 零點換算為 UTC；計數列在窗口結束後 24 小時內可清除。
 - 每月窗口對齊 Google 帳單月份（美西時間每月 1 日零點重置），依計費項目（SKU）分別計數，
-  上限預設等於該項目的每月免費額度；計的是嘗試次數（含失敗），比 Google 實際計費保守。
+  上限預設低於該項目的每月免費額度；計的是嘗試次數（含失敗），比 Google 實際計費保守。
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ def quota_api_error(e: QuotaExceeded) -> ApiError:
         return ApiError(
             429,
             "MONTHLY_QUOTA_EXHAUSTED",
-            "本月外部服務免費額度已用完，下個月恢復",
+            "本月外部服務用量已達上限，下個月恢復",
             extra={"limit_window": "billing_month"},
         )
     if e.window == "session":

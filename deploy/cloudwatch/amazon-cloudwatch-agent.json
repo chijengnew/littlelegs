@@ -1,0 +1,44 @@
+{
+  "agent": {
+    "metrics_collection_interval": 300,
+    "run_as_user": "root"
+  },
+  "metrics": {
+    "namespace": "Littlelegs",
+    "append_dimensions": { "InstanceId": "${aws:InstanceId}" },
+    "aggregation_dimensions": [["InstanceId"]],
+    "metrics_collected": {
+      "mem": { "measurement": ["mem_used_percent"] },
+      "disk": { "resources": ["/"], "measurement": ["disk_used_percent"], "drop_device": true }
+    }
+  },
+  "logs": {
+    "logs_collected": {
+      "journald": {
+        "collect_list": [
+          {
+            "log_group_name": "/littlelegs/api",
+            "log_stream_name": "{instance_id}",
+            "units": ["littlelegs-api.service"],
+            "filters": [
+              { "type": "exclude", "expression": "HTTP/1\\.[01]\\\\?\" [1-4][0-9][0-9]" }
+            ]
+          },
+          {
+            "log_group_name": "/littlelegs/jobs",
+            "log_stream_name": "{instance_id}",
+            "units": [
+              "littlelegs-deletion.service",
+              "littlelegs-reconcile.service",
+              "littlelegs-purge-unverified.service",
+              "littlelegs-maintenance.service",
+              "littlelegs-health.service",
+              "littlelegs-clock.service",
+              "littlelegs-alert@*.service"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

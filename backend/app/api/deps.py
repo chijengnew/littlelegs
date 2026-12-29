@@ -12,7 +12,7 @@ from collections.abc import Callable
 from fastapi import Depends, Header, Request
 
 from app.errors import ApiError
-from app.ratelimit import QuotaExceeded, quota_api_error
+from app.ratelimit import QuotaExceeded
 from app.services.users import CurrentUser, resolve_user
 from app.state import AppState
 
@@ -93,7 +93,3 @@ async def feedback_limit(request: Request, st: AppState = Depends(get_state)) ->
         await st.limiter.inbound("feedback", client_ip(request), None)
     except QuotaExceeded as e:
         _raise_quota(e)
-
-
-def quota_error(e: QuotaExceeded) -> ApiError:
-    return quota_api_error(e)

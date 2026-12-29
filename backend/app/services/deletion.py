@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -232,7 +232,3 @@ async def deletion_status(st: AppState, user_id: uuid.UUID, operation_id: uuid.U
         "status": "completed" if done else "accepted",
         "accepted_at": intent.accepted_at,
     }
-
-
-def now_utc() -> datetime:
-    return datetime.now(UTC)

@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time
 from zoneinfo import ZoneInfo
 
 TPE = ZoneInfo("Asia/Taipei")
 GOOGLE_BILLING_TZ = ZoneInfo("America/Los_Angeles")
-TICK = timedelta(minutes=15)
 
 Clock = Callable[[], datetime]
 

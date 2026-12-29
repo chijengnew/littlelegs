@@ -35,7 +35,6 @@ UNVERIFIED_WARNINGS = {
     "search_incomplete",
     "place_removed",
 }
-INFO_WARNINGS = {"stay_estimated", "special_hours_unverified"}
 
 
 @dataclass(frozen=True)

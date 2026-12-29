@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from app.domain.weather_areas import AreaPoint, district_of, full_district, group_points
+from app.domain.weather_areas import AreaPoint, full_district, group_points
 
 TAIPEI_MAIN = (25.0478, 121.5170)
 DAAN = (25.0263, 121.5436)
@@ -9,15 +9,13 @@ JIUFEN = (25.1093, 121.8443)
 YILAN = (24.7570, 121.7530)
 
 
-def test_district_of_handles_three_address_styles():
-    assert district_of("115 臺北市南港區研究院路二段128號") == "臺北市南港區"
-    assert district_of("116臺北市文山區新光路二段30號") == "臺北市文山區"
-    assert district_of("新北市石碇區碇格路一段") == "新北市石碇區"
-    assert district_of("302新竹縣竹北市縣政九路") == "新竹縣竹北市"
-    assert district_of("中山路一段1號", "臺南市") == "臺南市"
-    assert district_of(None) is None
-    assert full_district("中山路一段1號") is None
+def test_full_district_handles_three_address_styles():
+    assert full_district("115 臺北市南港區研究院路二段128號") == "臺北市南港區"
     assert full_district("116臺北市文山區新光路二段30號") == "臺北市文山區"
+    assert full_district("新北市石碇區碇格路一段") == "新北市石碇區"
+    assert full_district("302新竹縣竹北市縣政九路") == "新竹縣竹北市"
+    assert full_district("中山路一段1號") is None
+    assert full_district(None) is None
 
 
 def test_close_points_share_one_area():
@@ -178,7 +176,7 @@ def test_failed_area_is_dropped_without_rain_filter_but_unverified_with_it():
     from app.services.planning import _weather_out
 
     w, _ = _run({TAIPEI_MAIN[0]: 10, YILAN[0]: None}, rain=False)
-    assert not w.external_failed and len(w.areas) == 1 and w.area_of("yilan") is None
+    assert not w.external_failed and len(w.areas) == 1 and "yilan" not in w.index
     w2, _ = _run({TAIPEI_MAIN[0]: 10, YILAN[0]: None}, rain=True)
     assert w2.external_failed and w2.status_for("yilan") == "unverified"
     assert _weather_out(w2)["status"] == "unverified"

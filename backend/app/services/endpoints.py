@@ -148,9 +148,3 @@ async def resolve(st: AppState, s: AsyncSession, ep, user_id: uuid.UUID | None, 
     if not in_taiwan(r.lat, r.lon):
         raise ApiError(422, "OUT_OF_SERVICE_AREA", "起點、終點須位於台灣服務範圍")
     return r
-
-
-def identity(r: ResolvedEndpoint, ep) -> str:
-    from app.domain.fingerprint import endpoint_identity
-
-    return endpoint_identity(ep, r.private_endpoint_id)

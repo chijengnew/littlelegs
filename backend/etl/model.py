@@ -78,18 +78,6 @@ TYPE_INDOOR = {
     "community": "outdoor",
 }
 
-FACILITIES = (
-    "stroller_friendly",
-    "nursing_room",
-    "family_toilet",
-    "crib",
-    "baby_bathtub",
-    "kids_play_area",
-    "playground",
-)
-
-CONFIRMATIONS = ("confirmed", "inferred", "estimated", "unknown")
-
 
 @dataclass
 class Attr:

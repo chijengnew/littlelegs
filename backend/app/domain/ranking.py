@@ -156,11 +156,6 @@ def initial_rank_key(ev: CandidateEval):
     )
 
 
-def rerank_key(ev: CandidateEval):
-    """前 50 名內重排：偏好設施數、偏好類型、年齡分數換算後的距離、內部 ID。"""
-    return initial_rank_key(ev)
-
-
 ROUTE_SEGMENT_M = 10_000
 MAX_ROUTE_SEGMENTS = 10
 

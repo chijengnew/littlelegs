@@ -29,6 +29,7 @@ export default defineConfig({
       NEXT_PUBLIC_APP_CHECK_DEBUG: "false",
       NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: "e2e-not-a-real-key",
       NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID: "DEMO_MAP_ID",
+      NEXT_PUBLIC_SENTRY_DSN: "https://public@sentry.invalid/1",
     },
   },
 });

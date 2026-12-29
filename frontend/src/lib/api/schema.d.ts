@@ -1845,7 +1845,7 @@ export interface components {
         WeatherOut: {
             /**
              * Areas
-             * @description 沿途分區天氣（10 km 內算同一區，最多 6 區）；第一區含起點，起終點相距 10 km 以上時第二區含終點
+             * @description 沿途分區天氣：10 km 內同一區；候選搜尋最多 6 區，排序與檢查最多 7 區；起點在第一區，終點與起點相距 10 km 以上時在第二區
              */
             areas?: components["schemas"]["WeatherAreaOut"][];
             /** Explanation */

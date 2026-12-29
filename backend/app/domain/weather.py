@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time
 
 from app.timeutil import TPE, local_dt
 
@@ -182,10 +182,3 @@ def judge(
 
 def describe_uncovered(j: WeatherJudgement) -> list[str]:
     return [f"{a.strftime('%H:%M')}–{b.strftime('%H:%M')}" for a, b in j.uncovered]
-
-
-def official_parts(d: date) -> tuple[tuple[datetime, datetime], tuple[datetime, datetime]]:
-    return (
-        (local_dt(d, time(7)), local_dt(d, time(19))),
-        (local_dt(d, time(19)), local_dt(d + timedelta(days=1), time(7))),
-    )
