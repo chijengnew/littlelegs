@@ -38,7 +38,9 @@
   --page-bg: var(--paper-50);
   --link: var(--ink-900);
   --link-underline: var(--accent-text);
-  --focus: var(--ink-900);
+  --focus: #000080;
+  --focus-on-dark: #808000;
+  --focus-offset: -1px;
 
   --success: #25603d;
   --success-bg: #edf5ee;
@@ -238,7 +240,11 @@ button {
 
 :focus-visible {
   outline: 3px solid var(--focus);
-  outline-offset: 3px;
+  outline-offset: var(--focus-offset);
+}
+a:not([class]) {
+  --focus-offset: 3px;
+  border-radius: 4px;
 }
 
 .visually-hidden {
@@ -352,6 +358,7 @@ button {
   border-color: var(--ink-900);
 }
 :where(input[type="checkbox"]:not([class])):checked {
+  --focus: var(--focus-on-dark);
   border-color: var(--ink-900);
   background: var(--ink-900);
 }

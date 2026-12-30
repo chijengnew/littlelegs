@@ -9,11 +9,9 @@
 
 .pager {
   display: flex;
+  justify-content: flex-end;
   gap: var(--space-3);
   margin-top: var(--space-4);
-}
-.pageNext {
-  margin-left: auto;
 }
 
 .pageBtn.pageBtn {
@@ -186,7 +184,7 @@
 }
 .pick:has(.pickInput:focus-visible) {
   outline: 3px solid var(--focus);
-  outline-offset: 3px;
+  outline-offset: var(--focus-offset);
 }
 .card[data-state="picked"] .pick {
   border-color: var(--orange-500);

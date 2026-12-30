@@ -148,7 +148,7 @@ function PageNav({ page, total, onChange }: Pager) {
         </button>
       )}
       {page < total - 1 && (
-        <button type="button" className={`${ui.secondary} ${s.pageBtn} ${s.pageNext}`} onClick={() => onChange(page + 1)}>
+        <button type="button" className={`${ui.secondary} ${s.pageBtn}`} onClick={() => onChange(page + 1)}>
           {t("nextPage")}
           <ArrowRightIcon className={ui.arrowEnd} />
         </button>

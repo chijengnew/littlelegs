@@ -35,7 +35,3 @@
   color: var(--text);
   box-shadow: var(--shadow-1);
 }
-.option:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-}

@@ -84,6 +84,7 @@
 
 .primary {
   composes: btn;
+  --focus: var(--focus-on-dark);
   background: var(--ink-900);
   color: var(--text-inverse);
   box-shadow:
@@ -365,7 +366,7 @@
   border-color: var(--ink-600);
 }
 .input:focus {
-  border-color: var(--ink-900);
+  border-color: var(--focus);
 }
 .input:disabled {
   background-color: var(--paper-100);
@@ -389,6 +390,11 @@ select.input {
 .input::-webkit-calendar-picker-indicator {
   opacity: 0.7;
   cursor: pointer;
+}
+.input::-webkit-calendar-picker-indicator:focus-visible {
+  border-radius: 4px;
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .chip {
@@ -447,6 +453,7 @@ select.input {
   background: var(--paper-100);
 }
 .toggle:has(input:checked) {
+  --focus: var(--focus-on-dark);
   background: var(--ink-900);
   border-color: var(--ink-900);
   color: var(--text-inverse);
@@ -462,7 +469,7 @@ select.input {
 }
 .toggle:has(input:focus-visible) {
   outline: 3px solid var(--focus);
-  outline-offset: 3px;
+  outline-offset: var(--focus-offset);
 }
 .toggle input {
   position: absolute;

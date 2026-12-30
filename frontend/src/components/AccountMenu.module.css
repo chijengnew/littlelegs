@@ -26,6 +26,7 @@
   background: var(--paper-100);
 }
 .triggerMember {
+  --focus: var(--focus-on-dark);
   background: var(--ink-900);
   color: var(--text-inverse);
 }

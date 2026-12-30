@@ -474,6 +474,8 @@
 }
 
 .entryName {
+  --focus-offset: 3px;
+  border-radius: 4px;
   color: var(--text);
   font-family: var(--font-display);
   font-size: var(--fs-lg);

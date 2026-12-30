@@ -163,9 +163,6 @@
   overscroll-behavior: contain;
   border-radius: var(--radius-sm);
 }
-.lodging:focus-visible {
-  outline-offset: 2px;
-}
 .lodging li {
   display: grid;
   gap: 2px;

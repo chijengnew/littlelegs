@@ -161,10 +161,6 @@
 .staySelect:hover:not(:disabled) {
   border-color: var(--ink-600);
 }
-.staySelect:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-}
 
 .stopActions {
   display: flex;

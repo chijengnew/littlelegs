@@ -350,6 +350,7 @@
   text-decoration: none;
 }
 .accountLink[aria-current="page"] {
+  --focus: var(--focus-on-dark);
   border-color: var(--ink-900);
   background: var(--ink-900);
   color: var(--text-inverse);

@@ -29,10 +29,6 @@
   border-color: var(--border-control);
   box-shadow: var(--shadow-2);
 }
-.item:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-}
 
 .dateTile {
   display: grid;

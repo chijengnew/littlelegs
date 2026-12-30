@@ -27,7 +27,7 @@
   overflow: hidden;
   background: var(--ink-900);
   color: var(--paper-50);
-  --focus: var(--paper-50);
+  --focus: var(--focus-on-dark);
 }
 
 .heroInner {
@@ -91,6 +91,8 @@
 }
 
 .textLink {
+  --focus-offset: 3px;
+  border-radius: 4px;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
