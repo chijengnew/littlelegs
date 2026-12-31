@@ -11,14 +11,24 @@ import { useAuth } from "../AuthProvider";
 import DeleteAccount from "../account/DeleteAccount";
 import MemberGate from "../account/MemberGate";
 import SavedList from "../account/SavedList";
+import Missions from "../explore/Missions";
+import Passport from "../explore/Passport";
 import SignOutButton from "./SignOutButton";
 import PasswordInput from "./PasswordInput";
 import { CheckIcon, PencilIcon } from "../icons";
 import ui from "../ui.module.css";
+import explore from "../explore/explore.module.css";
 import s from "./auth.module.css";
 
-const TABS = ["history", "favorites", "account"] as const;
+const TABS = ["history", "favorites", "passport", "missions", "account"] as const;
 type Tab = (typeof TABS)[number];
+const TAB_LABEL = {
+  history: "auth.tabHistory",
+  favorites: "auth.tabFavorites",
+  passport: "explore.tabPassport",
+  missions: "explore.tabMissions",
+  account: "auth.tabAccount",
+} as const satisfies Record<Tab, string>;
 type Profile = { email: string | null; emailVerified: boolean; providers: string[] };
 
 export default function AccountView() {
@@ -41,13 +51,15 @@ export default function AccountView() {
           <nav className={s.accountNav} aria-label={t("auth.accountNav")}>
             {TABS.map((k) => (
               <Link key={k} href={`/account?tab=${k}`} scroll={false} className={s.accountLink} aria-current={tab === k ? "page" : undefined}>
-                {t(k === "history" ? "auth.tabHistory" : k === "favorites" ? "auth.tabFavorites" : "auth.tabAccount")}
+                {t(TAB_LABEL[k])}
               </Link>
             ))}
           </nav>
           <div id="account-panel" className={s.accountPanel}>
             {tab === "history" && <SavedList kind="history" />}
             {tab === "favorites" && <SavedList kind="favorite" />}
+            {tab === "passport" && <div className={explore.body}><Passport /></div>}
+            {tab === "missions" && <div className={explore.body}><Missions /></div>}
             {tab === "account" && (
               <div className={s.settings}>
                 <AccountTab />
@@ -262,9 +274,11 @@ function AccountTab() {
         </form>
       )}
       {notice && <p className={`${notice.ok ? ui.bannerOk : ui.bannerError} ${s.notice}`} role="status">{notice.text}</p>}
-      <div className={s.actions}>
-        <SignOutButton />
-      </div>
+      {!changing && (
+        <div className={s.actions}>
+          <SignOutButton />
+        </div>
+      )}
     </section>
   );
 }

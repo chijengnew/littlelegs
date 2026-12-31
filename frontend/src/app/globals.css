@@ -38,8 +38,7 @@
   --page-bg: var(--paper-50);
   --link: var(--ink-900);
   --link-underline: var(--accent-text);
-  --focus: #000080;
-  --focus-on-dark: #808000;
+  --focus: #b8b8b8;
   --focus-offset: -1px;
 
   --success: #25603d;
@@ -358,7 +357,6 @@ a:not([class]) {
   border-color: var(--ink-900);
 }
 :where(input[type="checkbox"]:not([class])):checked {
-  --focus: var(--focus-on-dark);
   border-color: var(--ink-900);
   background: var(--ink-900);
 }

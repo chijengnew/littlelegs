@@ -217,7 +217,6 @@
   transition: transform var(--dur-fast) var(--ease-out);
 }
 .switch:checked {
-  --focus: var(--focus-on-dark);
   background: var(--ink-900);
 }
 .switch:checked::after {

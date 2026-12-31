@@ -33,7 +33,7 @@ const BACK: Record<string, { href: string; from: (path: string) => boolean }> = 
   plan: { href: "/planner", from: (p) => p === "/planner" },
   history: { href: "/account?tab=history", from: (p) => p.startsWith("/account/histories/") },
   favorites: { href: "/account?tab=favorites", from: (p) => p.startsWith("/account/favorites/") },
-  passport: { href: "/explore/passport", from: (p) => p === "/explore/passport" },
+  passport: { href: "/explore/passport", from: (p) => p === "/explore/passport" || p === "/account" },
 };
 
 function previousPath(): string | null {

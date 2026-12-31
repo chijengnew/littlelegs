@@ -111,7 +111,10 @@ function Menu({ pathname }: { pathname: string }) {
                 <Link className={s.item} href="/account?tab=favorites" onClick={close}>{t("accountMenu.favorites")}</Link>
               </li>
               <li>
-                <Link className={s.item} href="/explore/passport" onClick={close}>{t("accountMenu.explore")}</Link>
+                <Link className={s.item} href="/account?tab=passport" onClick={close}>{t("explore.tabPassport")}</Link>
+              </li>
+              <li>
+                <Link className={s.item} href="/account?tab=missions" onClick={close}>{t("explore.tabMissions")}</Link>
               </li>
               <li>
                 <Link className={s.item} href="/account?tab=account" onClick={close}>{t("accountMenu.settings")}</Link>

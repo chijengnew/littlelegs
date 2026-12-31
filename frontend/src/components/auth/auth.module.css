@@ -326,12 +326,13 @@
 
 .accountNav {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-2);
 }
 
 .accountLink {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -350,10 +351,20 @@
   text-decoration: none;
 }
 .accountLink[aria-current="page"] {
-  --focus: var(--focus-on-dark);
   border-color: var(--ink-900);
   background: var(--ink-900);
   color: var(--text-inverse);
+}
+
+@media (max-width: 479px) {
+  .accountNav {
+    gap: var(--space-1);
+  }
+  .accountLink {
+    min-width: var(--control-h-compact);
+    padding: 0 var(--space-1);
+    font-size: var(--fs-sm);
+  }
 }
 
 .accountPanel {

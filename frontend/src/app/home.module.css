@@ -27,7 +27,6 @@
   overflow: hidden;
   background: var(--ink-900);
   color: var(--paper-50);
-  --focus: var(--focus-on-dark);
 }
 
 .heroInner {

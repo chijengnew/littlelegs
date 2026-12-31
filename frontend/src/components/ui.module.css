@@ -84,7 +84,6 @@
 
 .primary {
   composes: btn;
-  --focus: var(--focus-on-dark);
   background: var(--ink-900);
   color: var(--text-inverse);
   box-shadow:
@@ -453,7 +452,6 @@ select.input {
   background: var(--paper-100);
 }
 .toggle:has(input:checked) {
-  --focus: var(--focus-on-dark);
   background: var(--ink-900);
   border-color: var(--ink-900);
   color: var(--text-inverse);
