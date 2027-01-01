@@ -46,7 +46,7 @@ export function Stamp({
   type: string | null | undefined;
   method: "location" | "manual";
   label?: string;
-  size?: number;
+  size?: number | string;
   className?: string;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -108,10 +108,10 @@ const BADGE_CONTENT: Record<string, () => ReactNode> = {
   ),
 };
 
-export function Badge({ code, unlocked, size = 88 }: { code: string; unlocked: boolean; size?: number }) {
+export function Badge({ code, unlocked, size = 88 }: { code: string; unlocked: boolean; size?: number | string }) {
   const content = BADGE_CONTENT[code] ?? BADGE_CONTENT.first_stamp;
   return (
-    <span className={s.badge} data-locked={unlocked ? undefined : ""} style={{ width: size, height: size * 1.18 }} aria-hidden="true">
+    <span className={s.badge} data-locked={unlocked ? undefined : ""} style={{ width: size, aspectRatio: "100 / 118" }} aria-hidden="true">
       <svg viewBox="0 0 100 118" className={s.badgeShape} focusable="false">
         <path d="M30 70 20 114l16-9 10 13 6-40Z" className={s.ribbonA} />
         <path d="M70 70 80 114l-16-9-10 13-6-40Z" className={s.ribbonB} />

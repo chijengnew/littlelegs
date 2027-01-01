@@ -105,19 +105,13 @@ function Menu({ pathname }: { pathname: string }) {
             </div>
             <ul className={s.list}>
               <li>
-                <Link className={s.item} href="/account?tab=history" onClick={close}>{t("accountMenu.history")}</Link>
-              </li>
-              <li>
-                <Link className={s.item} href="/account?tab=favorites" onClick={close}>{t("accountMenu.favorites")}</Link>
+                <Link className={s.item} href="/account?tab=account" onClick={close}>{t("accountMenu.settings")}</Link>
               </li>
               <li>
                 <Link className={s.item} href="/account?tab=passport" onClick={close}>{t("explore.tabPassport")}</Link>
               </li>
               <li>
                 <Link className={s.item} href="/account?tab=missions" onClick={close}>{t("explore.tabMissions")}</Link>
-              </li>
-              <li>
-                <Link className={s.item} href="/account?tab=account" onClick={close}>{t("accountMenu.settings")}</Link>
               </li>
             </ul>
             <div className={s.foot}>

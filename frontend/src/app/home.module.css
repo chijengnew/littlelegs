@@ -34,7 +34,7 @@
   z-index: 1;
   max-width: calc(var(--content-max) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: var(--space-10) var(--gutter) var(--space-6);
+  padding: var(--space-10) var(--gutter) var(--space-4);
 }
 
 .heroCopy {
@@ -108,10 +108,27 @@
 }
 
 .heroArt {
+  --art-h: min(75vw, 300px);
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
+  height: var(--art-h);
+  margin-top: calc(var(--art-h) * -0.25);
+}
+
+@media (min-width: 480px) and (max-width: 767px) {
+  .hero {
+    min-height: calc(240px + 41.7vw);
+  }
+  .heroInner {
+    padding-top: 12vw;
+  }
+  .heroArt {
+    --art-h: calc(90vw - 130px);
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 0;
+    margin-top: 0;
+  }
 }
 
 @media (min-width: 768px) {
@@ -132,7 +149,7 @@
     inset: 0;
     z-index: 0;
     height: 100%;
-    aspect-ratio: auto;
+    margin-top: 0;
   }
 }
 @media (min-width: 1200px) {
@@ -513,29 +530,107 @@
 }
 
 .closingInner {
-  max-width: calc(720px + 2 * var(--gutter));
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: var(--space-8) var(--gutter);
+  padding: var(--space-12) var(--gutter);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   text-align: center;
 }
 
-.closingMascot {
-  display: block;
-  width: 72px;
-  margin-bottom: var(--space-2);
+.rewards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  width: 100%;
+  margin-top: var(--space-6);
 }
 
-.closingInner .sectionTitle {
-  margin-top: 0;
+.passport,
+.badges {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-lg);
+}
+.passport {
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+}
+.badges {
+  position: relative;
+  overflow: hidden;
+  gap: var(--space-6);
+  padding-inline: clamp(8px, 2.8vw, 16px);
+  background: var(--ink-900);
+  color: var(--paper-50);
 }
 
-.closingText {
-  text-wrap: pretty;
-  margin: var(--space-3) 0 var(--space-6);
-  color: var(--text-muted);
-  font-size: var(--home-lead-sm);
+.confettiStart,
+.confettiEnd {
+  position: absolute;
+  top: 0;
+  width: clamp(64px, 20vw, 100px);
+  height: auto;
+}
+.confettiStart {
+  left: 0;
+}
+.confettiEnd {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.rewardTitle {
+  font-family: var(--font-display);
+  font-size: var(--home-h3);
+  font-weight: 700;
+  line-height: var(--lh-h3);
+}
+.badges .rewardTitle {
+  color: var(--sun-400);
+}
+.badgeList {
+  --medal: clamp(56px, 19vw, 116px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0px, 1.2vw, 8px);
+  width: 100%;
+}
+.badgeItem {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  min-width: 0;
+}
+.badgeItem:nth-child(odd) > :first-child {
+  transform: rotate(-5deg);
+}
+.badgeItem:nth-child(even) > :first-child {
+  transform: rotate(5deg);
+}
+.badgeName {
+  margin-top: var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(0.75rem, 3.7vw, 1.125rem);
+  font-weight: 700;
+  line-height: var(--lh-h3);
+}
+.badgeGoal {
+  color: var(--paper-200);
+  font-size: clamp(0.75rem, 3.1vw, 0.875rem);
+}
+
+.closingInner .cta {
+  margin-top: var(--space-8);
 }
 
 @media (max-width: 767px) {
@@ -544,18 +639,47 @@
   }
 }
 
+@media (min-width: 360px) {
+  .passport {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: clamp(12px, 5vw, 64px);
+    padding: clamp(16px, 4vw, 32px) clamp(16px, 4.2vw, 48px);
+  }
+}
 @media (min-width: 768px) {
   .closingInner {
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--space-8);
-    align-items: center;
-    justify-items: start;
-    padding-block: var(--space-12);
-    text-align: left;
+    padding-block: var(--space-16);
   }
-  .closingMascot {
-    grid-row: 1 / span 3;
-    width: 112px;
-    margin-bottom: 0;
+  .rewards {
+    gap: var(--space-6);
+    margin-top: var(--space-8);
+  }
+  .rewardTitle {
+    font-size: clamp(1.5rem, 2.2vw, 1.75rem);
+  }
+  .badges {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: clamp(12px, 5vw, 64px);
+    padding: clamp(32px, 4.2vw, 48px);
+  }
+  .badgeList {
+    --medal: clamp(104px, 13.6vw, 168px);
+  }
+  .confettiStart,
+  .confettiEnd {
+    width: clamp(76px, 10vw, 124px);
+  }
+  .confettiStart {
+    top: auto;
+    bottom: 0;
+    transform: scaleY(-1);
+  }
+  .closingInner .cta {
+    margin-top: var(--space-12);
+  }
+}
+@media (min-width: 1100px) {
+  .badgeGoal {
+    font-size: var(--fs-md);
   }
 }

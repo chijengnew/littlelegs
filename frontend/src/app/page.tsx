@@ -1,9 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { NavigationArt, PackingArt } from "@/components/art/FeatureArt";
 import { HeroWideScene } from "@/components/art/HeroScene";
-import Mascot from "@/components/art/Mascot";
-import PlanLink from "@/components/PlanLink";
+import Confetti from "@/components/art/Confetti";
+import PassportArt from "@/components/art/PassportArt";
 import PlaceArt from "@/components/art/PlaceArt";
+import { Badge } from "@/components/explore/ExploreArt";
+import PlanLink from "@/components/PlanLink";
 import { ArrowDownIcon, CalendarIcon, CarIcon, CheckIcon, FlagIcon, MealIcon, MoonIcon, PinIcon, RouteIcon } from "@/components/icons";
 import ui from "@/components/ui.module.css";
 import s from "./home.module.css";
@@ -32,8 +34,11 @@ const PREVIEW: PreviewRow[] = [
 
 const MARK = { move: <CarIcon size={14} />, meal: <MealIcon size={14} />, nap: <MoonIcon size={14} />, arrive: <FlagIcon size={14} /> };
 
+const BADGES = ["first_stamp", "park_explorer", "culture_scholar", "little_explorer"] as const;
+
 export default async function Home() {
   const t = await getTranslations("home");
+  const explore = await getTranslations("explore");
   const keep = (c: React.ReactNode) => <span className={s.keep}>{c}</span>;
   return (
     <div className={s.page}>
@@ -122,11 +127,27 @@ export default async function Home() {
 
       <section className={s.closing} aria-labelledby="closing-title">
         <div className={s.closingInner}>
-          <span className={s.closingMascot}>
-            <Mascot />
-          </span>
           <h2 id="closing-title" className={s.sectionTitle}>{t("closingTitle")}</h2>
-          <p className={s.closingText}>{t("closingText")}</p>
+          <div className={s.rewards}>
+            <section className={s.passport} aria-labelledby="closing-passport">
+              <h3 id="closing-passport" className={s.rewardTitle}>{explore("tabPassport")}</h3>
+              <PassportArt next={t("closingNextStamp")} />
+            </section>
+            <section className={s.badges} aria-labelledby="closing-badges">
+              <Confetti className={s.confettiStart} />
+              <Confetti className={s.confettiEnd} />
+              <h3 id="closing-badges" className={s.rewardTitle}>{explore("tabMissions")}</h3>
+              <ul className={s.badgeList}>
+                {BADGES.map((code) => (
+                  <li key={code} className={s.badgeItem}>
+                    <Badge code={code} unlocked size="var(--medal)" />
+                    <span className={s.badgeName}>{explore(`missions.items.${code}.title`)}</span>
+                    <span className={s.badgeGoal}>{t.rich(`closingBadgeGoals.${code}`, { keep })}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
           <PlanLink className={`${ui.primary} ${ui.large} ${s.cta}`} />
         </div>
       </section>

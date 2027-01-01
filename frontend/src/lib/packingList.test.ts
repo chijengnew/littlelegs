@@ -42,10 +42,10 @@ describe("年齡", () => {
 });
 
 describe("行程條件", () => {
-  test("基本用品一定有，包含常備藥與雨衣或雨傘", () => {
+  test("基本用品一定有，包含常備藥", () => {
     const basic = build({})[0];
     expect(basic.group).toBe("basic");
-    expect(basic.items.map((x) => x.id)).toEqual(expect.arrayContaining(["medicine", "rainGearOptional"]));
+    expect(basic.items.map((x) => x.id)).toEqual(expect.arrayContaining(["medicine"]));
   });
 
   test("午睡才有午睡用品", () => {
@@ -53,10 +53,11 @@ describe("行程條件", () => {
     expect(groups({ hasNap: false })).not.toContain("nap");
   });
 
-  test("只有勾選預計會下雨才顯示雨天用品，並取代基本用品的雨衣或雨傘", () => {
+  test("只有勾選預計會下雨才顯示雨天用品，包含雨衣或雨傘", () => {
     expect(groups({})).not.toContain("rain");
-    expect(groups({ expectRain: true })).toContain("rain");
-    expect(ids({ expectRain: true })).not.toContain("rainGearOptional");
+    expect(ids({})).not.toContain("rainGear");
+    const rain = build({ expectRain: true }).find((g) => g.group === "rain");
+    expect(rain?.items.map((x) => x.id)).toEqual(["rainGear", "spareShoes"]);
   });
 
   test.each(["beach", "hot_spring"])("%s 顯示海灘、溫泉用品", (type) => {

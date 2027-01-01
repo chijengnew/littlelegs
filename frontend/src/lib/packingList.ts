@@ -24,14 +24,7 @@ export function buildPackingList(c: PackingContext): { group: PackingGroup; item
     [
       "basic",
       true,
-      [
-        item("healthCard"),
-        item("medicine"),
-        item("drinkingWater"),
-        item("wipes"),
-        item("trashBag"),
-        ...(c.expectRain ? [] : [item("rainGearOptional")]),
-      ],
+      [item("healthCard"), item("medicine"), item("drinkingWater"), item("wipes"), item("trashBag")],
     ],
     [
       "infant",
@@ -41,7 +34,7 @@ export function buildPackingList(c: PackingContext): { group: PackingGroup; item
     ["preschool", has(3, 6), [carSeat, clothes("spareClothesChild"), item("snacks"), item("waterBottle"), item("toy")]],
     ["schoolAge", has(7, Number.MAX_SAFE_INTEGER), [item("waterBottle"), item("hat"), item("lightJacket")]],
     ["nap", c.hasNap, [item("blanket"), item("comfortItem")]],
-    ["rain", c.expectRain, [item("raincoat"), item("umbrella"), item("spareShoes")]],
+    ["rain", c.expectRain, [item("rainGear"), item("spareShoes")]],
     [
       "water",
       c.primaryTypes.some((t) => t && WATER_TYPES.has(t)),

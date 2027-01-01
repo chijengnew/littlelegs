@@ -20,8 +20,6 @@
     "guestTitle": "登入 LittleLegs",
     "guestHint": "登入後可以收藏行程、看地圖。",
     "register": "註冊會員",
-    "history": "歷史",
-    "favorites": "收藏",
     "settings": "帳號",
     "unverifiedTitle": "尚未完成註冊",
     "unverifiedHint": "完成電子郵件驗證後才能使用會員功能。"
@@ -70,7 +68,13 @@
       "arrive": "回到終點，<keep>比預定早 2 小時 15 分</keep>"
     },
     "closingTitle": "下一趟出門，從這裡開始",
-    "closingText": "不用登入就能排行程；登入後可以看地圖、保存歷史和收藏。",
+    "closingNextStamp": "下一枚",
+    "closingBadgeGoals": {
+      "first_stamp": "任 1 個景點",
+      "park_explorer": "<keep>3 座公園</keep><keep>或遊戲場</keep>",
+      "culture_scholar": "2 間博物館",
+      "little_explorer": "<keep>5 個</keep><keep>不同景點</keep>"
+    },
     "previewTimeline": "時間軸"
   },
   "planner": {
@@ -691,7 +695,6 @@
       "drinkingWater": "飲用水",
       "wipes": "濕紙巾或衛生紙",
       "trashBag": "垃圾袋",
-      "rainGearOptional": "雨衣或雨傘",
       "diapers": "尿布",
       "feeding": "奶瓶、奶粉或母乳用品",
       "babyFood": "副食品",
@@ -708,8 +711,7 @@
       "lightJacket": "薄外套",
       "blanket": "小毯子",
       "comfortItem": "安撫物",
-      "raincoat": "雨衣",
-      "umbrella": "雨傘",
+      "rainGear": "雨衣或雨傘",
       "spareShoes": "備用鞋襪",
       "swimwear": "泳衣",
       "towel": "毛巾",

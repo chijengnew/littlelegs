@@ -1,0 +1,54 @@
+.book {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  padding: 8px;
+  border: 2px solid var(--ink-900);
+  border-radius: 18px;
+  background: #d3d5d9;
+  box-shadow: 4px 4px 0 var(--ink-900);
+}
+
+.pageLeft,
+.pageRight {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  padding: var(--space-3) var(--space-1);
+  background: var(--paper-50);
+}
+.pageLeft {
+  border-radius: 10px 0 0 10px;
+  background: linear-gradient(to left, var(--paper-200), var(--paper-50) 18%);
+}
+.pageRight {
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(to right, var(--paper-200), var(--paper-50) 18%);
+}
+
+.slot {
+  --stamp: 100%;
+  display: grid;
+  place-items: center;
+  width: max(60%, min(100%, 92px));
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+.slot:nth-child(even) {
+  transform: rotate(13deg);
+}
+
+.next {
+  display: grid;
+  place-items: center;
+  width: 86%;
+  height: 86%;
+  border: 2px dashed var(--border-control);
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: clamp(0.625rem, 21cqw, 1rem);
+  font-weight: 700;
+  transform: rotate(-13deg);
+}
