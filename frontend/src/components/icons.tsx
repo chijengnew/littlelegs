@@ -225,14 +225,6 @@ export function CheckIcon(props: IconProps) {
   );
 }
 
-export function CloseIcon(props: IconProps) {
-  return (
-    <Small {...props}>
-      <path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" />
-    </Small>
-  );
-}
-
 export function PlusIcon(props: IconProps) {
   return (
     <Small {...props}>

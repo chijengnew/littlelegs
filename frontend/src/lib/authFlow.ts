@@ -32,10 +32,8 @@ export function withNext(path: string, next: string): string {
   return next === "/" ? path : `${path}?next=${encodeURIComponent(next)}`;
 }
 
-const OPEN_WHILE_UNVERIFIED = [...AUTH_PAGES, "/privacy", "/terms"];
-
 export function unverifiedRedirect(pathname: string): string | null {
-  return OPEN_WHILE_UNVERIFIED.includes(pathname) ? null : withNext("/verify-email", safeNext(pathname));
+  return AUTH_PAGES.includes(pathname) ? null : withNext("/verify-email", safeNext(pathname));
 }
 
 const MESSAGES: Record<string, string> = {

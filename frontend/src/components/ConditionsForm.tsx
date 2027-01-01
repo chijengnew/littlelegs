@@ -7,6 +7,7 @@ import {
   CONDITION_STEPS,
   FACILITY_PREFS,
   LAST_CONDITION_STEP,
+  MAX_CHILDREN,
   TYPE_PREFS,
   type FieldKey,
   type FormErrors,
@@ -15,7 +16,7 @@ import {
 } from "@/lib/form";
 import { dateRange, formatMonthDay, timeOptions } from "@/lib/time";
 import EndpointPicker from "./EndpointPicker";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CloseIcon, PlusIcon } from "./icons";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ChunkyCloseIcon, PlusIcon } from "./icons";
 import ui from "./ui.module.css";
 import s from "./ConditionsForm.module.css";
 
@@ -181,7 +182,7 @@ export default function ConditionsForm({ value: f, onChange, errors, onSubmit, b
         {current.key === "children" && (
           <fieldset className={s.fieldset}>
             <legend className={ui.label}>{t("form.children")}</legend>
-            <div className={s.children}>
+            <div className={`${s.children} ${f.children.length > MAX_CHILDREN ? s.childrenWrap : ""}`}>
               {f.children.map((age, i) => (
                 <div key={i} className={s.child}>
                   <label className="visually-hidden" htmlFor={`f-age-${i}`}>
@@ -208,17 +209,17 @@ export default function ConditionsForm({ value: f, onChange, errors, onSubmit, b
                   {f.children.length > 1 && (
                     <button
                       type="button"
-                      className={ui.icon}
+                      className={ui.removeBtnSmall}
                       aria-label={t("form.removeChild", { n: i + 1 })}
                       onClick={() => set("children", f.children.filter((_, j) => j !== i))}
                     >
-                      <CloseIcon />
+                      <ChunkyCloseIcon size={16} />
                     </button>
                   )}
                 </div>
               ))}
-              {f.children.length < 5 && (
-                <button type="button" className={ui.soft} onClick={() => set("children", [...f.children, null])}>
+              {f.children.length < MAX_CHILDREN && (
+                <button type="button" className={`${ui.soft} ${s.addChild}`} onClick={() => set("children", [...f.children, null])}>
                   <PlusIcon />
                   {t("form.addChild")}
                 </button>
@@ -329,11 +330,6 @@ export default function ConditionsForm({ value: f, onChange, errors, onSubmit, b
       )}
 
       <div className={s.submitBar}>
-        {last && (
-          <p className={s.privacy}>
-            {t("form.privacyNotice")} <Link href="/privacy">{t("form.privacyLink")}</Link>
-          </p>
-        )}
         <div className={s.navRow}>
           {step === 0 && !editing && showHome && (
             <Link href="/" className={`${ui.secondary} ${ui.large}`}>

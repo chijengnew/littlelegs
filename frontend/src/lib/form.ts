@@ -44,6 +44,8 @@ export const TYPE_PREFS = [
   "other",
 ] as const;
 
+export const MAX_CHILDREN = 3;
+
 export type EndpointChoice = { endpoint: NonNullable<Endpoint>; display: string };
 
 export type WindowState = { enabled: boolean; start: string; end: string };

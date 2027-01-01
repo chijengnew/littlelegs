@@ -428,7 +428,7 @@ export function PlanStatus({
   const t = useTranslations();
   const f = plan.feasibility;
   const tone = f === "feasible" ? s.feasible : f === "infeasible" ? s.infeasible : s.unverified;
-  const icon = f === "feasible" ? "✓" : f === "infeasible" ? "✕" : "?";
+  const icon = f === "feasible" ? "✓" : f === "infeasible" ? <ChunkyCloseIcon size={24} /> : "?";
   const unknownHours = plan.stops.filter((x) => x.hours?.status === "unknown").map((x) => x.name ?? nameOf(x.place_id));
   const weather = weatherLine(t, plan.weather, trip);
   const lines: string[] = [

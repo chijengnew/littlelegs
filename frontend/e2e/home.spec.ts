@@ -13,7 +13,9 @@ test("首頁：品牌標題與開始規劃入口，開啟首頁與進入規劃�
   await expect(closing.getByRole("heading", { level: 3, name: "探險護照" })).toBeVisible();
   await expect(closing.getByRole("heading", { level: 3, name: "任務徽章" })).toBeVisible();
   await expect(closing.getByRole("listitem")).toHaveText([/第一枚印章/, /公園探險家/, /文化小博士/, /小小探險家/]);
-  await expect(closing.getByRole("link", { name: "開始規劃" })).toHaveAttribute("href", "/planner");
+  await expect(closing.getByRole("link", { name: "開始規劃" })).toHaveCount(0);
+  const preview = page.getByRole("region", { name: /一目了然/ });
+  await expect(preview.getByRole("link", { name: "開始規劃" })).toHaveAttribute("href", "/planner");
   await page.getByRole("main").getByRole("link", { name: "開始規劃" }).first().click();
   await expect(page).toHaveURL(/\/planner$/);
   await expect(page.getByLabel("出遊日期")).toBeVisible();

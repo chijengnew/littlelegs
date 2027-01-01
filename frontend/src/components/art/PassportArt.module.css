@@ -31,7 +31,7 @@
   --stamp: 100%;
   display: grid;
   place-items: center;
-  width: max(60%, min(100%, 92px));
+  width: max(54%, min(100%, 92px));
   aspect-ratio: 1;
   container-type: inline-size;
 }

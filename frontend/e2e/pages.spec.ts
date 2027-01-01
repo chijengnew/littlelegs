@@ -61,10 +61,10 @@ test("地點詳情：類型圖示與標題、地址不含郵遞區號、景點�
 });
 
 for (const width of [320, 768, 1440]) {
-  test(`寬度 ${width}px：會員、地點、法律與回饋頁沒有水平捲動`, async ({ page }) => {
+  test(`寬度 ${width}px：會員、地點與回饋頁沒有水平捲動`, async ({ page }) => {
     await mockApi(page);
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ["/login", "/register", "/account", `/places/${MUSEUM.place_id}`, "/privacy", "/terms", "/feedback"]) {
+    for (const path of ["/login", "/register", "/account", `/places/${MUSEUM.place_id}`, "/feedback"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       expect(await noHorizontalScroll(page), path).toBe(true);

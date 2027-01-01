@@ -63,8 +63,6 @@ const PAGES = [
   `/places/${MUSEUM.place_id}`,
   "/explore/passport",
   "/explore/missions",
-  "/privacy",
-  "/terms",
   "/feedback",
   "/no-such-page",
 ];

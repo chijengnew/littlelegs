@@ -45,14 +45,8 @@
 
 .notice {
   margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--paper-100);
   color: var(--text-muted);
   font-size: var(--fs-sm);
-  text-wrap: pretty;
+  text-align: center;
+  text-wrap: balance;
 }
-.notice a {
-  white-space: nowrap;
-}
-

@@ -7,6 +7,7 @@ import { api, type Schemas } from "@/lib/api/client";
 import { toUiError } from "@/lib/api/problem";
 import { displayAddress } from "@/lib/placeText";
 import PlaceArt from "../art/PlaceArt";
+import SearchInput from "../SearchInput";
 import { StampIcon } from "./ExploreArt";
 import { stampHref } from "./StampLink";
 import ui from "../ui.module.css";
@@ -57,14 +58,12 @@ export default function PlaceSearch() {
       <p className={s.lead}>{t("explore.search.lead")}</p>
       <div>
         <label htmlFor={inputId} className={ui.label}>{t("explore.search.label")}</label>
-        <input
+        <SearchInput
           id={inputId}
-          className={ui.input}
-          type="search"
           value={q}
-          onChange={(e) => {
-            setQ(e.target.value);
-            if (!e.target.value.trim()) {
+          onChange={(v) => {
+            setQ(v);
+            if (!v.trim()) {
               seq.current += 1;
               setItems(null);
               setErr(null);
@@ -72,7 +71,6 @@ export default function PlaceSearch() {
             }
           }}
           placeholder={t("explore.search.placeholder")}
-          autoComplete="off"
           maxLength={50}
         />
         <div aria-live="polite">

@@ -48,8 +48,8 @@ describe("unverifiedRedirect（註冊未完成只能停在驗證相關頁）", (
     expect(unverifiedRedirect("/account")).toBe("/verify-email?next=%2Faccount");
     expect(unverifiedRedirect("/account/favorites/abc")).toBe("/verify-email?next=%2Faccount%2Ffavorites%2Fabc");
   });
-  test("登入相關頁、驗證連結落點與條款頁不轉", () => {
-    for (const page of ["/verify-email", "/auth/action", "/login", "/register", "/forgot-password", "/privacy", "/terms"]) {
+  test("登入相關頁與驗證連結落點不轉", () => {
+    for (const page of ["/verify-email", "/auth/action", "/login", "/register", "/forgot-password"]) {
       expect(unverifiedRedirect(page)).toBeNull();
     }
   });

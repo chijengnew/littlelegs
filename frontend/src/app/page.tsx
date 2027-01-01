@@ -80,6 +80,32 @@ export default async function Home() {
         </div>
       </section>
 
+      <section className={s.closing} aria-labelledby="closing-title">
+        <div className={s.closingInner}>
+          <h2 id="closing-title" className={s.sectionTitle}>{t("closingTitle")}</h2>
+          <div className={s.rewards}>
+            <section className={s.passport} aria-labelledby="closing-passport">
+              <h3 id="closing-passport" className={s.rewardTitle}>{explore("tabPassport")}</h3>
+              <PassportArt next={t("closingNextStamp")} />
+            </section>
+            <section className={s.badges} aria-labelledby="closing-badges">
+              <Confetti className={s.confettiStart} />
+              <Confetti className={s.confettiEnd} />
+              <h3 id="closing-badges" className={s.rewardTitle}>{explore("tabMissions")}</h3>
+              <ul className={s.badgeList}>
+                {BADGES.map((code) => (
+                  <li key={code} className={s.badgeItem}>
+                    <Badge code={code} unlocked size="var(--medal)" />
+                    <span className={s.badgeName}>{explore(`missions.items.${code}.title`)}</span>
+                    <span className={s.badgeGoal}>{t.rich(`closingBadgeGoals.${code}`, { keep })}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </div>
+      </section>
+
       <section className={s.preview} aria-labelledby="preview-title">
         <h2 id="preview-title" className={`${s.sectionTitle} ${s.previewTitle}`}>
           {t.rich("previewTitle", { keep })}
@@ -123,33 +149,7 @@ export default async function Home() {
             ))}
           </ol>
         </figure>
-      </section>
-
-      <section className={s.closing} aria-labelledby="closing-title">
-        <div className={s.closingInner}>
-          <h2 id="closing-title" className={s.sectionTitle}>{t("closingTitle")}</h2>
-          <div className={s.rewards}>
-            <section className={s.passport} aria-labelledby="closing-passport">
-              <h3 id="closing-passport" className={s.rewardTitle}>{explore("tabPassport")}</h3>
-              <PassportArt next={t("closingNextStamp")} />
-            </section>
-            <section className={s.badges} aria-labelledby="closing-badges">
-              <Confetti className={s.confettiStart} />
-              <Confetti className={s.confettiEnd} />
-              <h3 id="closing-badges" className={s.rewardTitle}>{explore("tabMissions")}</h3>
-              <ul className={s.badgeList}>
-                {BADGES.map((code) => (
-                  <li key={code} className={s.badgeItem}>
-                    <Badge code={code} unlocked size="var(--medal)" />
-                    <span className={s.badgeName}>{explore(`missions.items.${code}.title`)}</span>
-                    <span className={s.badgeGoal}>{t.rich(`closingBadgeGoals.${code}`, { keep })}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
-          <PlanLink className={`${ui.primary} ${ui.large} ${s.cta}`} />
-        </div>
+        <PlanLink className={`${ui.primary} ${ui.large} ${s.cta}`} />
       </section>
     </div>
   );

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import PlaceArt from "./art/PlaceArt";
 import type { EditStop } from "./PlanView";
-import { ChunkyCloseIcon, CloseIcon } from "./icons";
+import { ChunkyCloseIcon } from "./icons";
 import ui from "./ui.module.css";
 import s from "./SelectionBar.module.css";
 
@@ -107,8 +107,8 @@ export default function SelectionBar({ selection, types, busy, sorting, limitHit
             <h2 id="selection-title" ref={title} tabIndex={-1} className={s.sheetTitle}>
               {t("manageTitle", { n })}
             </h2>
-            <button type="button" className={`${ui.iconQuiet} ${s.close}`} onClick={close} aria-label={t("close")}>
-              <CloseIcon />
+            <button type="button" className={ui.removeBtn} onClick={close} aria-label={t("close")}>
+              <ChunkyCloseIcon size={22} />
             </button>
           </div>
           {n === 0 ? (

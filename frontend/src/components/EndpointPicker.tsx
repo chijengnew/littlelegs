@@ -8,6 +8,7 @@ import type { EndpointChoice } from "@/lib/form";
 import { uuidv4 } from "@/lib/ids";
 import { displayAddress } from "@/lib/placeText";
 import { LocateIcon, MapPinIcon } from "./icons";
+import SearchInput from "./SearchInput";
 import ui from "./ui.module.css";
 import s from "./EndpointPicker.module.css";
 
@@ -112,17 +113,14 @@ function PlaceSearch({ onPick }: { onPick: (v: EndpointChoice) => void }) {
 
   return (
     <div>
-      <input
-        className={ui.input}
-        type="search"
+      <SearchInput
         value={q}
-        onChange={(e) => {
-          setQ(e.target.value);
-          if (!e.target.value.trim()) setItems(null);
+        onChange={(v) => {
+          setQ(v);
+          if (!v.trim()) setItems(null);
         }}
         placeholder={t("endpoint.searchPlaceholder")}
         aria-label={t("endpoint.searchPlaceholder")}
-        autoComplete="off"
       />
       <div aria-live="polite">
         {err && <p className={ui.error}>{err}</p>}
@@ -226,19 +224,16 @@ function GoogleSearch({ onPick }: { onPick: (v: EndpointChoice) => void }) {
   return (
     <div className={s.stack}>
       <div>
-        <input
-          className={ui.input}
-          type="search"
+        <SearchInput
           value={input}
-          onChange={(e) => {
-            setInput(e.target.value);
-            if (e.target.value.trim().length < 2) setSuggestions([]);
+          onChange={(v) => {
+            setInput(v);
+            if (v.trim().length < 2) setSuggestions([]);
           }}
           placeholder={t("endpoint.googlePlaceholder")}
           aria-label={t("endpoint.googlePlaceholder")}
           aria-invalid={Boolean(err)}
           aria-describedby={err ? `${ids}-error` : undefined}
-          autoComplete="off"
         />
         <div aria-live="polite">{err && <p id={`${ids}-error`} className={ui.error}>{err}</p>}</div>
       </div>

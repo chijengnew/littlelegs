@@ -156,10 +156,6 @@
   outline: none;
 }
 
-.close.close {
-  border-radius: var(--radius-pill);
-}
-
 .sheet > .picked {
   flex: 0 1 auto;
   min-height: 0;

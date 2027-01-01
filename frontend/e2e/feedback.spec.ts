@@ -3,9 +3,7 @@ import { MUSEUM, mockApi } from "./mockApi";
 
 test("頁尾進入回饋頁：訪客可送出，只帶固定的來源類型", async ({ page }) => {
   const api = await mockApi(page);
-  await page.goto("/privacy");
-  await expect(page.getByRole("link", { name: "chiiifortest@gmail.com" })).toHaveCount(3);
-  await expect(page.getByText("待補")).toHaveCount(0);
+  await page.goto("/");
   await page.getByRole("link", { name: "意見回饋" }).click();
   await expect(page.getByRole("heading", { name: "意見回饋" })).toBeVisible();
 
@@ -85,12 +83,12 @@ test("先從頁尾進過回饋頁，再從地點頁進入：仍預選景點資�
 
 test("送出後離開再回來：看到新的表單，不是上一次的完成畫面", async ({ page }) => {
   await mockApi(page);
-  await page.goto("/privacy");
+  await page.goto("/");
   await page.getByRole("link", { name: "意見回饋" }).click();
   await page.getByLabel("內容").fill("第一則");
   await page.getByRole("button", { name: "送出回饋" }).click();
   await expect(page.getByText("已收到您的回饋，謝謝！")).toBeVisible();
-  await page.getByRole("link", { name: "隱私權與個資告知" }).click();
+  await page.getByRole("link", { name: "LittleLegs" }).first().click();
   await page.getByRole("link", { name: "意見回饋" }).click();
   await expect(page.getByLabel("內容")).toHaveValue("");
   await expect(page.getByText("已收到您的回饋，謝謝！")).toHaveCount(0);

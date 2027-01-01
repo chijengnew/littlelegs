@@ -10,6 +10,7 @@ import PlaceArt from "./art/PlaceArt";
 import { MAX_PICKS } from "./CandidateList";
 import type { EditStop } from "./PlanView";
 import { CheckIcon, ChunkyCloseIcon, PlusIcon } from "./icons";
+import SearchInput from "./SearchInput";
 import ui from "./ui.module.css";
 import s from "./AddSpot.module.css";
 
@@ -39,7 +40,6 @@ export default function AddSpot({ ages, candidates, pageSize, selection, blocked
   const [loading, setLoading] = useState(false);
   const seq = useRef(0);
   const list = useRef<HTMLUListElement>(null);
-  const input = useRef<HTMLInputElement>(null);
   const agesKey = ages.join(",");
 
   useEffect(() => {
@@ -101,41 +101,21 @@ export default function AddSpot({ ages, candidates, pageSize, selection, blocked
         </h2>
         <p className={s.hint}>{t("hint")}</p>
       </div>
-      <div className={s.searchBox}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" className={s.searchIcon}>
-          <circle cx="11" cy="11" r="6.5" />
-          <path d="m16 16 4 4" />
-        </svg>
-        <input
-          ref={input}
-          className={`${ui.input} ${s.input}`}
-          type="search"
-          value={q}
-          onChange={(e) => {
-            setQ(e.target.value);
-            if (!e.target.value.trim()) reset();
-          }}
-          placeholder={t("placeholder")}
-          aria-label={t("searchLabel")}
-          autoComplete="off"
-        />
-        {q && (
-          <span className={s.clearSlot}>
-            <button
-              type="button"
-              className={ui.removeBtnSmall}
-              aria-label={t("clear")}
-              onClick={() => {
-                setQ("");
-                reset();
-                input.current?.focus();
-              }}
-            >
-              <ChunkyCloseIcon size={16} />
-            </button>
-          </span>
-        )}
-      </div>
+      <SearchInput
+        value={q}
+        onChange={(v) => {
+          setQ(v);
+          if (!v.trim()) reset();
+        }}
+        placeholder={t("placeholder")}
+        aria-label={t("searchLabel")}
+        icon={
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 4 4" />
+          </svg>
+        }
+      />
       <div aria-live="polite" className={s.live}>
         {err && <p className={ui.error}>{err}</p>}
         {!err && !loading && items?.length === 0 && (

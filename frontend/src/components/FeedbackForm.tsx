@@ -140,9 +140,7 @@ function FeedbackForm({ ctx }: { ctx: FeedbackContext }) {
             />
             {errors.email && <p className={ui.error} role="alert">{t(`feedback.${errors.email}`)}</p>}
           </div>
-          <p className={s.notice}>
-            {t.rich("feedback.notice", { privacy: (c) => <Link href="/privacy">{c}</Link> })}
-          </p>
+          <p className={s.notice}>{t("feedback.notice")}</p>
           {problem && <p className={ui.bannerError} role="alert">{problem}</p>}
           <button type="submit" className={ui.primary} disabled={busy} aria-busy={busy}>
             {busy ? t("feedback.submitting") : t("feedback.submit")}
