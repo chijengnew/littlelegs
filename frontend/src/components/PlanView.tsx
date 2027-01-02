@@ -91,6 +91,12 @@ export default function PlanView({ plan, stops, dirty, busy, loading = false, on
   };
   const trip: Trip | null = form ? { date: form.date, depart: form.depart_time, arrive: form.return_time } : null;
 
+  const packing = plan && (
+    <div className={`${s.packingSlot} ${member ? "" : s.packingGuest}`}>
+      <PlanPacking plan={plan} stops={stops} />
+    </div>
+  );
+
   function cancel() {
     if (dirty && clean.current) onRestore(clean.current);
     setEditingFor(undefined);
@@ -156,8 +162,8 @@ export default function PlanView({ plan, stops, dirty, busy, loading = false, on
                 nameOf={nameOf}
                 stops={plan.stops}
                 returnBy={trip?.arrive}
-                navHref={(to) => planLegUrl(plan, to, t("plan.navDestination"))}
-                stampable
+                navHref={member ? (to) => planLegUrl(plan, to, t("plan.navDestination")) : undefined}
+                stampable={Boolean(member)}
                 action={
                   <button type="button" className={`${ui.secondary} ${s.adjustBtn}`} onClick={() => setEditingFor(plan)}>
                     <PencilIcon size={16} />
@@ -170,11 +176,7 @@ export default function PlanView({ plan, stops, dirty, busy, loading = false, on
             <SkeletonCard lines={6} height={280} />
           ) : null}
         </div>
-        {plan && (
-          <div className={s.packingSlot}>
-            <PlanPacking plan={plan} stops={stops} />
-          </div>
-        )}
+        {member && packing}
       </div>
 
       <div className={s.aside}>
@@ -190,8 +192,9 @@ export default function PlanView({ plan, stops, dirty, busy, loading = false, on
         ) : mapState === "locked" ? (
           <MapHint className={s.mapHint} />
         ) : null}
+        {!member && packing}
         <div className={s.support}>
-          {fresh && <NavigationCard plan={plan} nameOf={nameOf} />}
+          {member && fresh && <NavigationCard plan={plan} nameOf={nameOf} />}
           <section className={`${ui.card} ${s.saveCard}`} aria-labelledby="save-title">
             <h2 className={s.cardTitle} id="save-title">
               {t("plan.saveTitle")}

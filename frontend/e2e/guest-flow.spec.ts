@@ -29,15 +29,8 @@ test("訪客：條件 → 候選 → 自動排序 → 調整後按檢查才重�
   await expect(page.getByRole("button", { name: /收藏行程/ })).toBeDisabled();
 
   const apiCalls = api.called("/v1/trips/sort").length + api.called("/v1/trips/check").length;
-  const nav = page.getByRole("link", { name: "使用 Google 地圖導航", exact: true });
-  await expect(nav).toHaveAttribute("target", "_blank");
-  const url = new URL((await nav.getAttribute("href")) ?? "");
-  expect(url.origin + url.pathname).toBe("https://www.google.com/maps/dir/");
-  expect(url.searchParams.get("destination")).toBe(CENTER.name);
-  expect(url.searchParams.get("destination_place_id")).toBe(`ChIJ${CENTER.place_id.slice(-4)}`);
-  expect(url.searchParams.get("origin")).toBeNull();
-  await expect(page.getByRole("link", { name: `使用 Google 地圖導航到${CENTER.name}` })).toBeVisible();
-  await expect(page.getByText("實際路線和時間以 Google 地圖為準。")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "導航" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /使用 Google 地圖導航/ })).toHaveCount(0);
   expect(api.called("/v1/trips/sort").length + api.called("/v1/trips/check").length).toBe(apiCalls);
 
   await page.getByRole("button", { name: "調整順序與時間" }).click();
@@ -45,7 +38,6 @@ test("訪客：條件 → 候選 → 自動排序 → 調整後按檢查才重�
   await page.getByLabel(`${MUSEUM.name}停留時間（分鐘）`).selectOption("120");
   await expect(page.getByText("有調整，尚未檢查")).toBeVisible();
   expect(api.called("/v1/trips/check")).toHaveLength(0);
-  await expect(nav).toHaveCount(0);
 
   await page.getByRole("button", { name: "檢查這個行程" }).click();
   await expect(page.getByText("已手動調整")).toBeVisible();
@@ -64,7 +56,7 @@ test("訪客：條件 → 候選 → 自動排序 → 調整後按檢查才重�
   for (const banned of ["timeline", "feasibility", "duration_s", "distance_m"]) expect(stored).not.toContain(banned);
   expect(api.unexpected).toEqual([]);
 
-  await expect(page.getByText("登入後可以在地圖上看路線")).toBeVisible();
+  await expect(page.getByText("登入後享有一鍵開啟導航、地圖路線")).toBeVisible();
   expect(mapRequests).toEqual([]);
 });
 

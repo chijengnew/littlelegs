@@ -49,7 +49,7 @@ test("手機：訪客候選頁只有列表；行程頁沒有地圖切換，只�
 
   await expect(page.getByRole("group", { name: "切換列表或地圖" })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "候選景點清單" })).toBeVisible();
-  await expect(page.getByText("登入後可以在地圖上看路線")).toHaveCount(0);
+  await expect(page.getByText("登入後享有一鍵開啟導航、地圖路線")).toHaveCount(0);
 
   await page.getByRole("checkbox", { name: `選擇${MUSEUM.name}` }).check();
   await expect(page.getByRole("button", { name: "自動排出行程" })).toBeInViewport();
@@ -58,13 +58,13 @@ test("手機：訪客候選頁只有列表；行程頁沒有地圖切換，只�
   await expect(page.getByRole("heading", { name: "時間軸" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "時間軸" })).toBeInViewport();
   await expect(page.getByRole("group", { name: "切換時間軸或地圖" })).toHaveCount(0);
-  await expect(page.getByText("登入後可以在地圖上看路線")).toBeVisible();
+  await expect(page.getByText("登入後享有一鍵開啟導航、地圖路線")).toBeVisible();
 
   expect(mapRequests).toEqual([]);
   expect(api.unexpected).toEqual([]);
 });
 
-test("調整停留時間後：出現「有調整，尚未檢查」，時間軸與導航隱藏，且不自動呼叫檢查", async ({ page }) => {
+test("調整停留時間後：出現「有調整，尚未檢查」，時間軸隱藏，且不自動呼叫檢查", async ({ page }) => {
   const api = await mockApi(page);
   await page.goto("/planner");
   await searchCandidates(page);
@@ -76,7 +76,6 @@ test("調整停留時間後：出現「有調整，尚未檢查」，時間軸�
   await page.getByLabel(`${MUSEUM.name}停留時間（分鐘）`).selectOption("120");
   await expect(page.getByText("有調整，尚未檢查")).toBeVisible();
   await expect(page.getByRole("heading", { name: "時間軸" })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "導航" })).toHaveCount(0);
   expect(api.called("/v1/trips/check")).toHaveLength(0);
 });
 
@@ -96,6 +95,28 @@ for (const width of [320, 375, 768, 1024]) {
     expect(await noHorizontalScroll(page)).toBe(true);
   });
 }
+
+test("訪客行程頁：出遊準備清單在登入提示與收藏之間；桌機在右欄，手機為單欄", async ({ page }) => {
+  await mockApi(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/planner");
+  await searchCandidates(page);
+  await page.getByRole("checkbox", { name: `選擇${MUSEUM.name}` }).check();
+  await page.getByRole("button", { name: "自動排出行程" }).click();
+  const timeline = page.getByRole("region", { name: "時間軸" });
+  const hint = page.getByText("登入後享有一鍵開啟導航、地圖路線");
+  const packing = page.getByRole("region", { name: /出遊準備清單/ });
+  const save = page.getByRole("region", { name: "收藏" });
+  await expect(packing).toBeVisible();
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    const [tl, h, p, sv] = await Promise.all([timeline, hint, packing, save].map((x) => x.boundingBox()));
+    expect(p!.y).toBeGreaterThan(h!.y + h!.height);
+    expect(sv!.y).toBeGreaterThan(p!.y + p!.height);
+    if (width === 1280) expect(p!.x).toBeGreaterThan(tl!.x + tl!.width);
+    else expect(p!.y).toBeGreaterThan(tl!.y + tl!.height);
+  }
+});
 
 test("平板 1024：單欄，訪客沒有地圖也沒有列表／地圖切換，加入其他景點在候選之後", async ({ page }) => {
   await mockApi(page);

@@ -160,9 +160,11 @@ export default function PackingList({ listId, ages, hasNap, primaryTypes, classN
             {t("add")}
           </button>
         </form>
-        <p className={ui.hint} style={{ margin: 0 }}>
-          {t(owner ? "storageMember" : "storageGuest")}
-        </p>
+        {owner && (
+          <p className={ui.hint} style={{ margin: 0 }}>
+            {t("storageMember")}
+          </p>
+        )}
       </div>
     </section>
   );

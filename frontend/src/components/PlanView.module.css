@@ -60,6 +60,9 @@
   order: 7;
   min-width: 0;
 }
+.packingGuest {
+  order: 6;
+}
 .support {
   order: 6;
   display: grid;
@@ -566,8 +569,11 @@
   .mapHint {
     order: 1;
   }
-  .support {
+  .packingGuest {
     order: 2;
+  }
+  .support {
+    order: 3;
   }
 }
 

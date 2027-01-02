@@ -49,23 +49,15 @@ test("地點詳情：訪客看到探險護照卡片與玩法連結，不查詢�
   expect(api.unexpected).toEqual([]);
 });
 
-test("行程時間軸的景點列有「蓋章」入口，樣式同導航小按鈕，連到地點詳情", async ({ page }) => {
+test("訪客的行程時間軸沒有「蓋章」入口", async ({ page }) => {
   const api = await mockApi(page);
   await page.goto("/planner");
   await searchCandidates(page);
   await page.getByRole("checkbox", { name: `選擇${MUSEUM.name}` }).check();
   await page.getByRole("button", { name: "自動排出行程" }).click();
-  await expect(page.getByRole("heading", { name: "時間軸" })).toBeVisible();
   const timeline = page.getByRole("region", { name: "時間軸" });
-  const stamp = timeline.getByRole("link", { name: `到${MUSEUM.name}的地點詳情蓋章` });
-  await expect(stamp).toHaveText("蓋章");
-  await expect(stamp).toHaveAttribute("href", `/places/${MUSEUM.place_id}?from=plan#stamp`);
-  const nav = timeline.getByRole("link", { name: /^使用 Google 地圖導航到/ }).first();
-  for (const prop of ["border-radius", "font-size", "min-height"]) {
-    expect(await stamp.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop)).toBe(
-      await nav.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop),
-    );
-  }
+  await expect(timeline.getByText(MUSEUM.name).first()).toBeVisible();
+  await expect(timeline.getByRole("link")).toHaveCount(0);
   expect(api.unexpected).toEqual([]);
 });
 

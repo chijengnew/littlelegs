@@ -437,7 +437,7 @@
     "end": "終點",
     "startEnd": "起點（終點同起點）",
     "savedEndpointMissing": "起點或終點是以搜尋選取的地點，位置不保存；按「重新檢查」後會標示在地圖上。",
-    "hintLocked": "登入後可以在地圖上看路線"
+    "hintLocked": "登入後享有一鍵開啟導航、地圖路線"
   },
   "place": {
     "back": "返回",
@@ -672,7 +672,6 @@
     "customLabel": "自己新增項目",
     "customPlaceholder": "例如：遮陽帽",
     "add": "新增",
-    "storageGuest": "勾選只保留到關閉分頁；登入後可以一直保存。",
     "storageMember": "勾選只存在這個瀏覽器；登出或切換帳號時會清除。",
     "groups": {
       "basic": "基本用品",

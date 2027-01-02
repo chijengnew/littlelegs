@@ -5,6 +5,7 @@
 - 每次實際送出（含重試）前先取得應用層出站額度（Limiter.outbound），准入交易提交後才送出；
   已送出即使失敗也不退款。HTTPX 不使用內建重試，由此統一管理：僅暫時性錯誤重試 1 次，受剩餘期限限制。
 - 每 worker 外部併發上限、每次嘗試總期限 10 秒（另設 connect/read/write/pool timeout）、整體期限由 Deadline 控制。
+- 固定以 IPv4 連線：伺服器金鑰限制出口 IP，從未登記的 IPv6 位址送出會被 Google 以 403 拒絕。
 - 回應只供當次處理，不持久化、不寫日誌。
 """
 
@@ -99,7 +100,7 @@ class HttpGoogleGateway:
         self._client = httpx.AsyncClient(
             timeout=httpx.Timeout(connect=3.0, read=attempt_timeout_s, write=5.0, pool=3.0),
             limits=httpx.Limits(max_connections=concurrency * 2, max_keepalive_connections=concurrency),
-            transport=httpx.AsyncHTTPTransport(retries=0),
+            transport=httpx.AsyncHTTPTransport(retries=0, local_address="0.0.0.0"),
         )
 
     async def aclose(self) -> None:
