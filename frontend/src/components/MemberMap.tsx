@@ -14,14 +14,12 @@ const PIN_CLASS: Record<MapPoint["kind"], string> = {
   end: s.pinEnd,
   start_end: s.pinStartEnd,
   stop: s.pinStop,
-  candidate: s.pinCandidate,
 };
-const Z: Record<MapPoint["kind"], number> = { start: 30, end: 30, start_end: 30, stop: 20, candidate: 10 };
+const Z: Record<MapPoint["kind"], number> = { start: 30, end: 30, start_end: 30, stop: 20 };
 
 type Props = {
   hints: Schemas["MapHints"] | undefined;
   scene: MapScene | null;
-  legend?: "candidates" | "plan";
 };
 
 export type MapState = "ready" | "locked" | "stale" | "pending";
@@ -43,12 +41,12 @@ export function MapHint({ className = "" }: { className?: string }) {
   );
 }
 
-export default function MapPanel({ hints, scene, legend }: Props) {
+export default function MapPanel({ hints, scene }: Props) {
   const { member } = useAuth();
   const state = mapStateOf(Boolean(member), hints);
   if (state === "locked") return <MapHint />;
   if (state !== "ready") return null;
-  return <MemberMap scene={hints ? scene : null} lineNote={hints?.connect_line && scene?.path ? hints.line_note : null} legend={legend} />;
+  return <MemberMap scene={hints ? scene : null} lineNote={hints?.connect_line && scene?.path ? hints.line_note : null} />;
 }
 
 export function useEndpointTitles(): EndpointTitles {
@@ -56,7 +54,7 @@ export function useEndpointTitles(): EndpointTitles {
   return useMemo(() => ({ start: t("start"), end: t("end"), startEnd: t("startEnd") }), [t]);
 }
 
-function MemberMap({ scene, lineNote, legend }: { scene: MapScene | null; lineNote?: string | null; legend?: Props["legend"] }) {
+function MemberMap({ scene, lineNote }: { scene: MapScene | null; lineNote?: string | null }) {
   const t = useTranslations("map");
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
@@ -118,14 +116,14 @@ function MemberMap({ scene, lineNote, legend }: { scene: MapScene | null; lineNo
     d.line?.setMap(null);
     d.markers = scene.points.map((p) => {
       const el = document.createElement("div");
-      el.className = PIN_CLASS[p.kind] + (p.selected ? ` ${s.pinSelected}` : "");
+      el.className = PIN_CLASS[p.kind];
       el.textContent = p.glyph;
       return new m.libs.marker.AdvancedMarkerElement({
         map: m.map,
         position: { lat: p.lat, lng: p.lng },
         content: el,
         title: p.title,
-        zIndex: p.selected ? 15 : Z[p.kind],
+        zIndex: Z[p.kind],
       });
     });
     d.line = scene.path
@@ -181,29 +179,14 @@ function MemberMap({ scene, lineNote, legend }: { scene: MapScene | null; lineNo
           </div>
         )}
       </div>
-      {(legend || lineNote) && (
-        <div className={s.foot}>
-          {legend && (
-            <ul className={s.legend}>
-              {legend === "candidates" ? (
-                <>
-                  <Legend cls={s.pinStart} label={t("legendStart")} />
-                  <Legend cls={s.pinEnd} label={t("legendEnd")} />
-                  <Legend cls={s.pinCandidate} label={t("legendCandidate")} />
-                  <Legend cls={s.pinSelected} label={t("legendSelected")} />
-                </>
-              ) : (
-                <>
-                  <Legend cls={s.pinStart} label={t("legendStart")} />
-                  <Legend cls={s.pinEnd} label={t("legendEnd")} />
-                  <Legend cls={s.pinStop} label={t("legendStop")} />
-                </>
-              )}
-            </ul>
-          )}
-          {lineNote && <span>{lineNote}</span>}
-        </div>
-      )}
+      <div className={s.foot}>
+        <ul className={s.legend}>
+          <Legend cls={s.pinStart} label={t("legendStart")} />
+          <Legend cls={s.pinEnd} label={t("legendEnd")} />
+          <Legend cls={s.pinStop} label={t("legendStop")} />
+        </ul>
+        {lineNote && <span>{lineNote}</span>}
+      </div>
     </section>
   );
 }

@@ -103,7 +103,6 @@
 }
 
 .candLayout {
-  --map-h: min(52dvh, 420px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
@@ -212,22 +211,18 @@
 .candWeather {
   order: 2;
 }
-.candMap {
-  order: 3;
-}
 .candMain {
-  order: 4;
+  order: 3;
   display: grid;
   align-content: start;
   gap: var(--space-4);
   min-width: 0;
 }
 .candAdd {
-  order: 5;
+  order: 4;
 }
 .candWeather,
 .candAdd,
-.candMap,
 .candList {
   min-width: 0;
   scroll-margin-top: calc(var(--header-h) + var(--space-4));
@@ -237,7 +232,7 @@
 }
 
 .candBar {
-  order: 6;
+  order: 5;
   position: sticky;
   bottom: 0;
   z-index: var(--z-sticky);
@@ -245,14 +240,6 @@
 
 :global(html):has(.candBar) {
   scroll-padding-bottom: 112px;
-}
-
-@media (max-width: 1199px) {
-  .candLayout[data-view="list"] .candMap,
-  .candLayout[data-view="map"] .candMain,
-  .candLayout[data-view="map"] .candAdd {
-    display: none;
-  }
 }
 
 @media (min-width: 768px) {
@@ -265,11 +252,7 @@
 }
 
 @media (min-width: 1200px) {
-  .candSwitch.candSwitch {
-    display: none;
-  }
   .candLayout {
-    --map-h: clamp(180px, calc(100dvh - var(--header-h) - 620px), 360px);
     max-width: none;
     grid-template-columns: minmax(0, 1fr) 360px;
     grid-template-areas:
@@ -311,8 +294,7 @@
     order: 2;
   }
   .candWeather,
-  .candAdd,
-  .candMap {
+  .candAdd {
     flex: none;
   }
 }

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { Conditions } from "./api/client";
 import { toConditions } from "./form";
-import { conditionsToForm, endpointName, recheckBlock } from "./saved";
+import { conditionsToForm, endpointName } from "./saved";
 
 const NOW = new Date("2026-11-01T02:00:00Z");
 const FALLBACK = { place: "已選地點", custom: "自訂地點", device: "目前位置" };
@@ -22,19 +22,6 @@ const saved: Conditions = {
   facility_prefs: ["nursing_room"],
   type_prefs: ["museum", "zoo"],
 };
-
-describe("recheckBlock", () => {
-  test("出發時間未過且在今天起 7 天內才可重新檢查", () => {
-    expect(recheckBlock({ date: "2026-11-01", depart_time: "10:15" }, NOW)).toBeNull();
-    expect(recheckBlock({ date: "2026-11-07", depart_time: "09:00" }, NOW)).toBeNull();
-  });
-
-  test("出發時間已過（含同日較早時間）或超出第 6 天時不可", () => {
-    expect(recheckBlock({ date: "2026-11-01", depart_time: "10:00" }, NOW)).toBe("DEPARTURE_PASSED");
-    expect(recheckBlock({ date: "2026-10-30", depart_time: "09:00" }, NOW)).toBe("DEPARTURE_PASSED");
-    expect(recheckBlock({ date: "2026-11-08", depart_time: "09:00" }, NOW)).toBe("OUTSIDE_EXTERNAL_COVERAGE");
-  });
-});
 
 describe("conditionsToForm", () => {
   test("沿用條件，轉回表單後送出的條件與原本相同", () => {

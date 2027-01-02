@@ -55,8 +55,8 @@ test("無法使用 sessionStorage 時不拋錯", () => {
   expect(() => clearFlow()).not.toThrow();
 });
 
-test("自己加入的景點連同名稱、地址、類型與會員座標一起保存，重新整理後仍可標示在地圖上", () => {
-  const spot = { address: "新竹市東區食品路66號", city: "新竹市", primary_type: "zoo", location: { lat: 24.8, lng: 120.98 } };
+test("自己加入的景點連同名稱、地址、類型一起保存", () => {
+  const spot = { address: "新竹市東區食品路66號", city: "新竹市", primary_type: "zoo" };
   saveFlow({ ...flow, selection: [{ ...flow.selection[0], spot }] });
   expect(loadFlow()?.selection[0].spot).toEqual(spot);
 });

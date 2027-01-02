@@ -1,14 +1,12 @@
 import { describe, expect, test } from "vitest";
 import type { Schemas } from "./api/client";
-import { boundsOf, candidateScene, planScene, savedScene } from "./mapData";
+import { boundsOf, planScene, savedScene } from "./mapData";
 
 const TITLES = { start: "起點", end: "終點", startEnd: "起點（終點同起點）" };
 const loc = (lat: number, lng: number): Schemas["Location"] => ({ lat, lng, source: "open_data" });
 const ep = (location: Schemas["Location"] | null): Schemas["EndpointOut"] => ({ type: "place_ref", place_id: "s", location });
 const stop = (place_id: string, name: string, location: Schemas["Location"] | null) =>
   ({ place_id, name, location }) as Schemas["PlanStopOut"];
-const cand = (place_id: string, name: string, location: Schemas["Location"] | null) =>
-  ({ place_id, name, location }) as Schemas["CandidateOut"];
 
 const HOME = loc(25.03, 121.56);
 const A = stop("a", "博物館", loc(25.04, 121.52));
@@ -56,21 +54,6 @@ describe("planScene", () => {
   test("訪客回應（沒有座標）：沒有任何點", () => {
     const sc = planScene({ start: ep(null), end: ep(null), stops: [stop("a", "博物館", null)] }, ["a"], TITLES);
     expect(sc).toEqual({ points: [], path: null });
-  });
-});
-
-describe("candidateScene", () => {
-  test("起訖點＋有座標的候選，標示已勾選者，不連線", () => {
-    const sc = candidateScene(
-      { start: ep(HOME), end: ep(HOME), candidates: [cand("a", "博物館", loc(25.04, 121.52)), cand("b", "親子館", null)] },
-      ["a"],
-      TITLES,
-    );
-    expect(sc.path).toBeNull();
-    expect(sc.points.map((p) => [p.key, p.kind, !!p.selected])).toEqual([
-      ["start", "start_end", false],
-      ["a", "candidate", true],
-    ]);
   });
 });
 

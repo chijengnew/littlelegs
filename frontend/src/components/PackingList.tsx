@@ -22,17 +22,18 @@ type Props = {
   ages: readonly number[];
   hasNap: boolean;
   primaryTypes: readonly (string | null | undefined)[];
+  defaultOpen?: boolean;
   className?: string;
 };
 
-export default function PackingList({ listId, ages, hasNap, primaryTypes, className = "" }: Props) {
+export default function PackingList({ listId, ages, hasNap, primaryTypes, defaultOpen = false, className = "" }: Props) {
   const t = useTranslations("packing");
   const auth = useAuth();
   const ready = auth.booted && !auth.pending;
   const owner = auth.member && auth.user ? auth.user.uid : null;
   const [loaded, setLoaded] = useState<{ key: string; state: PackingState } | null>(null);
   const [draft, setDraft] = useState("");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const key = `${owner ?? ""}|${listId}`;
 
   useEffect(() => {

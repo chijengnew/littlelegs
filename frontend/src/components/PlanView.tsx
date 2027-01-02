@@ -12,7 +12,6 @@ import { queryListId } from "@/lib/packingStorage";
 import { formatClock, taipeiToday, toMinutes } from "@/lib/time";
 import { tripMax } from "@/lib/weather";
 import PlaceArt from "./art/PlaceArt";
-import StampLink from "./explore/StampLink";
 import { useAuth } from "./AuthProvider";
 import MapPanel, { MapHint, mapStateOf, useEndpointTitles } from "./MemberMap";
 import NavLink from "./NavLink";
@@ -93,7 +92,7 @@ export default function PlanView({ plan, stops, dirty, busy, loading = false, on
 
   const packing = plan && (
     <div className={`${s.packingSlot} ${member ? "" : s.packingGuest}`}>
-      <PlanPacking plan={plan} stops={stops} />
+      <PlanPacking plan={plan} stops={stops} defaultOpen={Boolean(member)} />
     </div>
   );
 
@@ -162,8 +161,7 @@ export default function PlanView({ plan, stops, dirty, busy, loading = false, on
                 nameOf={nameOf}
                 stops={plan.stops}
                 returnBy={trip?.arrive}
-                navHref={member ? (to) => planLegUrl(plan, to, t("plan.navDestination")) : undefined}
-                stampable={Boolean(member)}
+                navHref={member ? (from, to) => planLegUrl(plan, from, to, nameOf) : undefined}
                 action={
                   <button type="button" className={`${ui.secondary} ${s.adjustBtn}`} onClick={() => setEditingFor(plan)}>
                     <PencilIcon size={16} />
@@ -187,7 +185,7 @@ export default function PlanView({ plan, stops, dirty, busy, loading = false, on
         )}
         {mapReady ? (
           <div className={s.mapCol}>
-            <MapPanel hints={plan?.map} scene={scene} legend="plan" />
+            <MapPanel hints={plan?.map} scene={scene} />
           </div>
         ) : mapState === "locked" ? (
           <MapHint className={s.mapHint} />
@@ -413,20 +411,18 @@ function weatherLine(t: ReturnType<typeof useTranslations>, weather: Schemas["We
   return t("plan.weatherOk", { p });
 }
 
-export function PlanStatus({
+function PlanStatus({
   plan,
   nameOf,
   stops,
   onStopsChange,
   trip,
-  readOnly = false,
 }: {
   plan: PlanResponse;
   nameOf: Names;
   stops: EditStop[];
   onStopsChange: (s: EditStop[]) => void;
   trip: Trip;
-  readOnly?: boolean;
 }) {
   const t = useTranslations();
   const f = plan.feasibility;
@@ -462,28 +458,26 @@ export function PlanStatus({
       {plan.suggest_remove.length > 0 && (
         <div className={s.block}>
           <p>{t("plan.suggestRemove", { names: plan.suggest_remove.map(nameOf).join("、") })}</p>
-          {!readOnly && (
-            <div className={s.suggest}>
-              {plan.suggest_remove.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={ui.soft}
-                  disabled={stops.length <= 1}
-                  onClick={() => onStopsChange(stops.filter((x) => x.place_id !== id))}
-                >
-                  {t("plan.removeSuggested", { name: nameOf(id) })}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className={s.suggest}>
+            {plan.suggest_remove.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={ui.soft}
+                disabled={stops.length <= 1}
+                onClick={() => onStopsChange(stops.filter((x) => x.place_id !== id))}
+              >
+                {t("plan.removeSuggested", { name: nameOf(id) })}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </section>
   );
 }
 
-function PlanPacking({ plan, stops }: { plan: PlanResponse; stops: EditStop[] }) {
+function PlanPacking({ plan, stops, defaultOpen }: { plan: PlanResponse; stops: EditStop[]; defaultOpen: boolean }) {
   const { form } = usePlanner();
   if (!form) return null;
   const ages = form.children.filter((x): x is number => x !== null);
@@ -494,6 +488,7 @@ function PlanPacking({ plan, stops }: { plan: PlanResponse; stops: EditStop[] })
       ages={ages}
       hasNap={form.nap.enabled}
       primaryTypes={plan.stops.filter((x) => ids.has(x.place_id)).map((x) => x.primary_type)}
+      defaultOpen={defaultOpen}
       className={s.packing}
     />
   );
@@ -501,11 +496,10 @@ function PlanPacking({ plan, stops }: { plan: PlanResponse; stops: EditStop[] })
 
 function NavigationCard({ plan, nameOf }: { plan: PlanResponse; nameOf: Names }) {
   const t = useTranslations("plan");
-  const fallback = t("navDestination");
   const first = plan.timeline.find((x) => x.type === "move");
-  const firstUrl = first ? planLegUrl(plan, first.to, fallback) : null;
+  const firstUrl = first ? planLegUrl(plan, first.from, first.to, nameOf) : null;
   if (!firstUrl) return null;
-  const route = routeUrl(plan.stops.map(placeTarget), endpointTarget(plan.end, fallback));
+  const route = routeUrl(endpointTarget(plan.start, nameOf("start")), plan.stops.map(placeTarget), endpointTarget(plan.end, nameOf("end")));
   return (
     <section className={`${ui.card} ${s.navCard}`} aria-labelledby="nav-title">
       <h2 className={s.cardTitle} id="nav-title">
@@ -531,22 +525,20 @@ const minutesBetween = (a: string | null | undefined, b: string | null | undefin
   a && b ? Math.round((new Date(b).getTime() - new Date(a).getTime()) / 60000) : null;
 
 
-export function Timeline({
+function Timeline({
   items,
   nameOf,
   navHref,
   stops = [],
   returnBy,
   action,
-  stampable = false,
 }: {
   items: Schemas["TimelineItem"][];
   nameOf: Names;
-  navHref?: (to: string | null | undefined) => string | null;
+  navHref?: (from: string | null | undefined, to: string | null | undefined) => string | null;
   stops?: PlanStop[];
   returnBy?: string;
   action?: ReactNode;
-  stampable?: boolean;
 }) {
   const t = useTranslations("plan");
   const numbers: number[] = [];
@@ -590,14 +582,11 @@ export function Timeline({
                 <span className={s.tlMeta}>
                   {minutes !== null && <span>{t("stay", { m: minutes })}</span>}
                   {info?.hours && <HoursText hours={info.hours} />}
-                  {stampable && it.place_id && !info?.removed && (
-                    <StampLink placeId={it.place_id} name={it.name ?? nameOf(it.place_id)} from="plan" className={s.navLeg} />
-                  )}
                 </span>
               </>
             );
           } else if (it.type === "move") {
-            const legHref = navHref?.(it.to) ?? null;
+            const legHref = navHref?.(it.from, it.to) ?? null;
             mark = <CarIcon size={16} />;
             body = (
               <>
@@ -614,7 +603,7 @@ export function Timeline({
                     <span>{t("driveUnknown")}</span>
                   )}
                   {legHref && (
-                    <NavLink className={s.navLeg} href={legHref} label={t("navLegLabel", { name: nameOf(it.to) })}>
+                    <NavLink className={s.navLeg} href={legHref} label={t("navLegFromTo", { from: nameOf(it.from), to: nameOf(it.to) })}>
                       <NavigateIcon size={14} />
                       {t("navLeg")}
                     </NavLink>

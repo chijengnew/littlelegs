@@ -203,10 +203,16 @@
 
 .navItem {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-3);
+}
+.navItem span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.navItem a {
+  flex: none;
 }
 
 .danger {
@@ -383,10 +389,6 @@
   white-space: nowrap;
 }
 
-.recheckHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-3);
+.saveCard {
+  display: grid;
 }

@@ -67,7 +67,6 @@ test("地點詳情的「返回」依來源連回原頁；來源不明時仍回�
     ["passport", "/explore/passport", "返回"],
     ["history", "/account?tab=history", "返回"],
     ["favorites", "/account?tab=favorites", "返回"],
-    ["plan", "/planner", "返回"],
     ["candidates", "/planner", "回到候選景點"],
     ["toString", "/planner", "返回"],
   ];

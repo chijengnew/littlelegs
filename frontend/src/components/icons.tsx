@@ -95,17 +95,6 @@ function Small({ size = 18, children, ...rest }: IconProps) {
   );
 }
 
-export function ListIcon(props: IconProps) {
-  return (
-    <Small {...props}>
-      <path d="M9 6h11M9 12h11M9 18h11" />
-      <circle cx="4.5" cy="6" r="1" fill="currentColor" />
-      <circle cx="4.5" cy="12" r="1" fill="currentColor" />
-      <circle cx="4.5" cy="18" r="1" fill="currentColor" />
-    </Small>
-  );
-}
-
 export function MapIcon(props: IconProps) {
   return (
     <Small {...props}>

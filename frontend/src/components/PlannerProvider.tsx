@@ -358,12 +358,11 @@ export default function PlannerProvider({ children }: { children: ReactNode }) {
   }
 
   function addSpot(item: Schemas["SpotItem"]) {
-    const location = item.location ? { lat: item.location.lat, lng: item.location.lng } : null;
     setSelection((sel) => {
       if (sel.some((x) => x.place_id === item.place_id) || sel.length >= 5) return sel;
       return [...sel, {
         place_id: item.place_id, name: item.name, stay_minutes: null, default_stay_minutes: item.default_stay.minutes,
-        spot: { address: item.address, city: item.city, primary_type: item.primary_type, location },
+        spot: { address: item.address, city: item.city, primary_type: item.primary_type },
       }];
     });
   }

@@ -5,14 +5,12 @@ import { useTranslations } from "next-intl";
 import { API_CONFIGURED } from "@/lib/api/client";
 import { stepErrors, validateForm } from "@/lib/form";
 import { tripMax } from "@/lib/weather";
-import { candidateScene } from "@/lib/mapData";
 import { sharedWarnings } from "@/lib/candidates";
 import { routeAreas, useSpotWeather } from "@/lib/spotWeather";
 import { useAuth } from "./AuthProvider";
 import AddSpot from "./AddSpot";
 import CandidateList from "./CandidateList";
 import ConditionsForm from "./ConditionsForm";
-import MapPanel, { mapStateOf, useEndpointTitles } from "./MemberMap";
 import PlanView from "./PlanView";
 import { usePlanner, type Step } from "./PlannerProvider";
 import SelectionBar from "./SelectionBar";
@@ -20,8 +18,7 @@ import StatePanel from "./StatePanel";
 import { WeatherCard } from "./SidePanels";
 import Mascot from "./art/Mascot";
 import TripChips from "./TripChips";
-import ViewSwitch from "./ViewSwitch";
-import { ListIcon, MapIcon, PencilIcon } from "./icons";
+import { PencilIcon } from "./icons";
 import { SkeletonCard, SkeletonList, fadeIn } from "./Skeleton";
 import ui from "./ui.module.css";
 import s from "./Planner.module.css";
@@ -39,7 +36,6 @@ export default function Planner() {
   } = usePlanner();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const listRef = useRef<HTMLElement>(null);
-  const [candView, setCandView] = useState<"list" | "map">("list");
   const [pageState, setPageState] = useState<{ key: string | null; n: number }>({ key: null, n: 0 });
   const [limitHit, setLimitHit] = useState(false);
   const [fromEdit, setFromEdit] = useState(false);
@@ -48,27 +44,14 @@ export default function Planner() {
     setFromEdit(true);
     editConditions();
   };
-  const titles = useEndpointTitles();
   const pages = Math.max(1, Math.ceil((cands?.candidates.length ?? 0) / PAGE_SIZE));
   const page = pageState.key === (cands?.query_id ?? null) ? Math.min(pageState.n, pages - 1) : 0;
-  const candScene = useMemo(() => {
-    if (!cands) return null;
-    const ids = selection.map((x) => x.place_id);
-    const onPage = cands.candidates.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
-    const shown = new Set(onPage.map((c) => c.place_id));
-    const picked = cands.candidates.filter((c) => ids.includes(c.place_id) && !shown.has(c.place_id));
-    const spots = selection.flatMap((x) =>
-      x.spot ? [{ place_id: x.place_id, name: x.name, location: x.spot.location ? { ...x.spot.location, source: "open_data" as const } : null }] : [],
-    );
-    return candidateScene({ start: cands.start, end: cands.end, candidates: [...onPage, ...picked, ...spots] }, ids, titles);
-  }, [cands, selection, titles, page]);
   const types = useMemo(() => {
     const entries: [string, string | null][] = (cands?.candidates ?? []).map((c) => [c.place_id, c.primary_type]);
     for (const x of selection) if (x.spot) entries.push([x.place_id, x.spot.primary_type]);
     return Object.fromEntries(entries);
   }, [cands, selection]);
   const spotAreas = useSpotWeather(step === "candidates" ? cands : null, selection, form);
-  const mapState = mapStateOf(Boolean(auth.member), cands?.map);
 
   useEffect(() => attach(), [attach]);
 
@@ -148,7 +131,6 @@ export default function Planner() {
       )}
 
       {step === "candidates" && (() => {
-        const member = Boolean(auth.member);
         const weather = cands?.weather ?? null;
         const rain: Record<string, number | null> = {};
         for (const x of cands?.candidates ?? []) {
@@ -176,7 +158,7 @@ export default function Planner() {
         };
         const routeWeather = routeAreas(cands, selection, spotAreas);
         return (
-          <div className={s.candLayout} data-view={mapState === "ready" ? candView : "list"}>
+          <div className={s.candLayout}>
             <div className={s.candTop}>
               <div className={s.candHead}>
                 <div className={s.candHeadMain}>
@@ -194,18 +176,6 @@ export default function Planner() {
                   <span aria-hidden="true">!</span>
                   {t("candidates.partial")}
                 </div>
-              )}
-              {mapState === "ready" && (
-                <ViewSwitch
-                  className={s.candSwitch}
-                  label={t("candidates.viewLabel")}
-                  value={candView}
-                  onChange={setCandView}
-                  options={[
-                    { value: "list", label: t("candidates.viewList"), icon: <ListIcon /> },
-                    { value: "map", label: t("candidates.viewMap"), icon: <MapIcon /> },
-                  ]}
-                />
               )}
             </div>
 
@@ -238,15 +208,6 @@ export default function Planner() {
                     onRemove={remove}
                     onLimit={() => setLimitHit(true)}
                   />
-                </div>
-              )}
-              {member && mapState === "ready" && (
-                <div className={s.candMap}>
-                  {cands ? (
-                    <MapPanel hints={cands.map} scene={candScene} legend="candidates" />
-                  ) : (
-                    <SkeletonCard lines={2} height={220} />
-                  )}
                 </div>
               )}
             </div>

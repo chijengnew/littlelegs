@@ -1,13 +1,12 @@
-import type { CandidateResponse, PlanResponse, Schemas } from "./api/client";
+import type { PlanResponse, Schemas } from "./api/client";
 
 export type LatLng = { lat: number; lng: number };
 
 export type MapPoint = LatLng & {
   key: string;
-  kind: "start" | "end" | "start_end" | "stop" | "candidate";
+  kind: "start" | "end" | "start_end" | "stop";
   glyph: string;
   title: string;
-  selected?: boolean;
 };
 
 export type MapScene = { points: MapPoint[]; path: LatLng[] | null };
@@ -31,22 +30,6 @@ function endpointPoints(start: Located, end: Located, titles: EndpointTitles): M
   if (s) out.push({ key: "start", kind: "start", glyph: "起", title: titles.start, ...s });
   if (e) out.push({ key: "end", kind: "end", glyph: "終", title: titles.end, ...e });
   return out;
-}
-
-type ScenePlace = Located & { place_id: string; name: string };
-
-export function candidateScene(
-  resp: Pick<CandidateResponse, "start" | "end"> & { candidates: readonly ScenePlace[] },
-  selectedIds: readonly string[],
-  titles: EndpointTitles,
-): MapScene {
-  const chosen = new Set(selectedIds);
-  const points = endpointPoints(resp.start, resp.end, titles);
-  for (const c of resp.candidates) {
-    const p = at(c);
-    if (p) points.push({ key: c.place_id, kind: "candidate", glyph: "", title: c.name, selected: chosen.has(c.place_id), ...p });
-  }
-  return { points, path: null };
 }
 
 export function planScene(

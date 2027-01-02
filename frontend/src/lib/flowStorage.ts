@@ -7,7 +7,6 @@ export type SpotInfo = {
   address: string | null;
   city: string | null;
   primary_type: string | null;
-  location?: { lat: number; lng: number } | null;
 };
 
 export type StoredStop = {

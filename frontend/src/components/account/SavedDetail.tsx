@@ -4,19 +4,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { api, type PlanResponse, type Schemas } from "@/lib/api/client";
+import { api, type Schemas } from "@/lib/api/client";
 import { toUiError } from "@/lib/api/problem";
 import { uuidv7 } from "@/lib/ids";
-import { planScene, savedScene } from "@/lib/mapData";
-import { endpointTarget, navigationUrl, placeTarget } from "@/lib/mapsUrl";
+import { savedScene } from "@/lib/mapData";
+import { savedLegs } from "@/lib/mapsUrl";
 import { favoriteListId, queryListId, removeFavoritePacking, removeHistoryPacking } from "@/lib/packingStorage";
-import { conditionsToForm, recheckBlock } from "@/lib/saved";
-import { formatClock } from "@/lib/time";
+import { conditionsToForm } from "@/lib/saved";
+import { SaveFavorite } from "../FavoriteButton";
 import MapPanel, { useEndpointTitles } from "../MemberMap";
 import NavLink from "../NavLink";
 import PackingList from "../PackingList";
 import { useAuth } from "../AuthProvider";
-import { PlanStatus, Timeline } from "../PlanView";
 import { usePlanner } from "../PlannerProvider";
 import { SkeletonCard } from "../Skeleton";
 import StatePanel from "../StatePanel";
@@ -112,17 +111,12 @@ function Detail({ kind, item }: { kind: Kind; item: SavedItem }) {
   const c = item.conditions;
   const names = text.names(item);
   const stops = item.stops ?? [];
-  const blocked = recheckBlock(c);
   const titles = useEndpointTitles();
-  const [rechecked, setRechecked] = useState<PlanResponse | null>(null);
   const map = useMemo(() => {
-    if (rechecked) {
-      return { hints: rechecked.map, scene: planScene(rechecked, rechecked.stops.map((x) => x.place_id), titles), missing: false };
-    }
     const sc = savedScene(item, titles, t("saved.unknownPlace"));
     const hints: Schemas["MapHints"] = { mode: "google_map", connect_line: Boolean(sc.path), line_note: t("map.lineNote") };
     return { hints, scene: sc, missing: sc.missingEndpoint };
-  }, [rechecked, item, titles, t]);
+  }, [item, titles, t]);
   const win = (w: Schemas["TimeWindow"]) => t("saved.window", { start: w.start, end: w.end });
   const slots = [
     { key: "nap", label: t("saved.nap"), w: c.nap },
@@ -209,7 +203,7 @@ function Detail({ kind, item }: { kind: Kind; item: SavedItem }) {
             ))}
           </ol>
           <div className={s.map}>
-            <MapPanel hints={map.hints} scene={map.scene} legend="plan" />
+            <MapPanel hints={map.hints} scene={map.scene} />
             {map.missing && <p className={ui.hint} style={{ margin: 0 }}>{t("map.savedEndpointMissing")}</p>}
           </div>
         </section>
@@ -225,7 +219,19 @@ function Detail({ kind, item }: { kind: Kind; item: SavedItem }) {
           className={s.section}
         />
       )}
-      {stops.length > 0 && <Recheck kind={kind} item={item} names={names} blocked={blocked} onPlan={setRechecked} />}
+      {stops.length > 0 && !isFavorite(item) && (
+        <section className={`${ui.card} ${s.section} ${s.saveCard}`}>
+          <SaveFavorite
+            body={{
+              conditions: c,
+              stops: stops.map(({ place_id, stay_minutes }) => ({ place_id, stay_minutes })),
+              saved_as: "plan",
+              source_history_id: item.id,
+            }}
+            queryId={item.query_id}
+          />
+        </section>
+      )}
       <Actions kind={kind} item={item} names={names} />
       <p className={`${ui.hint} ${s.feedback}`}>
         {t("feedback.planPrompt")}
@@ -238,92 +244,9 @@ function Detail({ kind, item }: { kind: Kind; item: SavedItem }) {
   );
 }
 
-function Recheck({ kind, item, names, blocked, onPlan }: {
-  kind: Kind;
-  item: SavedItem;
-  names: { start: string; end: string | null };
-  blocked: ReturnType<typeof recheckBlock>;
-  onPlan: (plan: PlanResponse | null) => void;
-}) {
-  const t = useTranslations();
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<Schemas["RecheckResponse"] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  async function run() {
-    setBusy(true);
-    setError(null);
-    try {
-      const r = kind === "history"
-        ? await api.POST("/v1/histories/{history_id}/recheck", { params: { path: { history_id: item.id } } })
-        : await api.POST("/v1/favorites/{favorite_id}/recheck", { params: { path: { favorite_id: item.id } } });
-      if (r.data) {
-        setResult(r.data);
-        onPlan(r.data.rechecked ? (r.data.plan ?? null) : null);
-      } else setError(toUiError(t, r.error, r.response.status).message);
-    } catch (e) {
-      setError(toUiError(t, e).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (blocked) return <p className={`${ui.bannerInfo} ${s.section}`} role="status">{t(`saved.blocked.${blocked}`)}</p>;
-  const plan = result?.rechecked ? result.plan : null;
-  const stops = (item.stops ?? []).map((x) => ({ place_id: x.place_id, name: x.name ?? t("saved.unknownPlace"), stay_minutes: x.stay_minutes }));
-  const nameOf = (ref: string | null | undefined) => {
-    if (!ref || ref === "?") return "?";
-    if (ref === "start") return names.start;
-    if (ref === "end") return names.end ?? names.start;
-    return plan?.stops.find((x) => x.place_id === ref)?.name ?? stops.find((x) => x.place_id === ref)?.name ?? ref;
-  };
-
-  return (
-    <section className={`${ui.card} ${s.section}`} aria-labelledby="saved-recheck">
-      <div className={s.recheckHead}>
-        <h2 className={ui.cardTitle} id="saved-recheck" style={{ margin: 0 }}>
-          {t("saved.thisCheck")}{result?.checked_at ? `（${formatClock(result.checked_at)}）` : ""}
-        </h2>
-        {!plan && (
-          <button type="button" className={ui.soft} onClick={run} disabled={busy} aria-busy={busy}>
-            {busy ? t("saved.rechecking") : t("saved.recheck")}
-          </button>
-        )}
-      </div>
-      {result && !result.rechecked && <p className={ui.bannerInfo} role="status">{result.message}</p>}
-      {error && <p className={ui.error} role="alert">{error}</p>}
-      {plan && (
-        <div style={{ display: "grid", gap: 12 }} aria-live="polite">
-          <PlanStatus
-            plan={plan}
-            nameOf={nameOf}
-            stops={stops}
-            onStopsChange={() => {}}
-            trip={{ date: item.conditions.date, depart: item.conditions.depart_time, arrive: item.conditions.return_time }}
-            readOnly
-          />
-          <Timeline items={plan.timeline} nameOf={nameOf} stops={plan.stops} returnBy={item.conditions.return_time} />
-          <button type="button" className={ui.soft} onClick={run} disabled={busy} aria-busy={busy} style={{ justifySelf: "start" }}>
-            {busy ? t("saved.rechecking") : t("saved.recheck")}
-          </button>
-        </div>
-      )}
-    </section>
-  );
-}
-
 function SavedNavigation({ item, names }: { item: SavedItem; names: { start: string; end: string | null } }) {
   const t = useTranslations();
-  const endName = names.end ?? names.start;
-  const stops = (item.stops ?? []).flatMap((x, i) => {
-    const target = placeTarget(x);
-    return target ? [{ key: x.place_id, name: `${i + 1}. ${x.name ?? ""}`, label: x.name ?? "", target }] : [];
-  });
-  const end = endpointTarget(item.end_endpoint, endName);
-  const links = [
-    ...stops,
-    ...(end ? [{ key: "end", name: t("saved.navReturn", { name: endName }), label: endName, target: end }] : []),
-  ];
+  const links = savedLegs(item, { start: names.start, end: names.end ?? names.start });
   if (links.length === 0) return null;
   return (
     <section className={`${ui.card} ${s.section}`} aria-labelledby="saved-nav">
@@ -332,8 +255,8 @@ function SavedNavigation({ item, names }: { item: SavedItem; names: { start: str
       <ul className={s.navList}>
         {links.map((x) => (
           <li key={x.key} className={s.navItem}>
-            <span>{x.name}</span>
-            <NavLink className={ui.soft} href={navigationUrl(x.target)} label={t("plan.navLegLabel", { name: x.label })}>
+            <span>{x.from} → {x.to}</span>
+            <NavLink className={ui.soft} href={x.url} label={t("plan.navLegFromTo", { from: x.from, to: x.to })}>
               {t("plan.navLeg")}
             </NavLink>
           </li>

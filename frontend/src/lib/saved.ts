@@ -1,16 +1,6 @@
 import type { Conditions, Endpoint } from "./api/client";
 import { initialForm, type FormState, type WindowState } from "./form";
-import { addDays, dateRange, taipeiInstant, taipeiToday } from "./time";
-
-export const RECHECK_MAX_OFFSET = 6;
-
-export type RecheckBlock = "DEPARTURE_PASSED" | "OUTSIDE_EXTERNAL_COVERAGE";
-
-export function recheckBlock(c: Pick<Conditions, "date" | "depart_time">, now: Date = new Date()): RecheckBlock | null {
-  if (taipeiInstant(c.date, c.depart_time) <= now) return "DEPARTURE_PASSED";
-  if (c.date > addDays(taipeiToday(now), RECHECK_MAX_OFFSET)) return "OUTSIDE_EXTERNAL_COVERAGE";
-  return null;
-}
+import { dateRange } from "./time";
 
 export type EndpointFallbacks = { place: string; custom: string; device: string };
 
