@@ -347,6 +347,13 @@ select.input {
   background-size: 16px 16px;
   cursor: pointer;
 }
+input[type="date"].input {
+  appearance: none;
+  min-width: 0;
+}
+.input::-webkit-date-and-time-value {
+  text-align: left;
+}
 .input::-webkit-calendar-picker-indicator {
   opacity: 0.7;
   cursor: pointer;
